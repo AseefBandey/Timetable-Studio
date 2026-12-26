@@ -3,8 +3,7 @@
 A free, private study timetable maker. Add your subjects and hours, and it plans your week around
 classes, meals and routines. One HTML file. No account, no server, no tracking.
 
-> **Live demo:** [Deploy](#deploy)) it is available be at
-> (https://aseefbandey.github.io/Timetable-Studio/).
+> **Live demo:** [Try Timetable Studio](https://aseefbandey.github.io/Timetable-Studio/).
 
 ## What it does
 
@@ -36,8 +35,8 @@ You need [Node.js](https://nodejs.org) 20 or newer (only for the build, tests an
 app itself has **no runtime dependencies**).
 
 ```bash
-git clone https://github.com/<your-username>/timetable-studio.git
-cd timetable-studio
+git clone https://github.com/AseefBandey/Timetable-Studio.git
+cd Timetable-Studio
 npm install
 ```
 
@@ -75,7 +74,15 @@ docs/ARCHITECTURE.md  how it fits together and how to extend it
 
 ## Deploy
 
-https://aseefbandey.github.io/Timetable-Studio/
+The app is published on [GitHub Pages](https://aseefbandey.github.io/Timetable-Studio/). To deploy
+your own changes:
+
+1. In your repository, open **Settings → Pages** and set the source to **GitHub Actions**.
+2. Push to `main`; the [Pages workflow](.github/workflows/pages.yml) publishes the root `index.html`.
+   You can also start a deployment manually from the **Actions** tab.
+
+If you edit files under `src/`, run `npm run build` and commit the regenerated `index.html` before
+deploying.
 
 ## Contributing
 
