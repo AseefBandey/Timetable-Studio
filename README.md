@@ -92,9 +92,10 @@ Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Privacy
 
-No accounts, no analytics, no cookies, no tracking. The only network request is for fonts from Google
-Fonts; delete the `<link>` to `fonts.googleapis.com` in `src/index.html` for a fully offline copy (the
-page falls back to system fonts). `npm run check` fails if any other host appears in the built file.
+No accounts, no analytics, no cookies, no tracking. The only automatic network requests are for fonts
+from Google Fonts; the GitHub profile link in the footer opens only when clicked. Delete the `<link>`
+to `fonts.googleapis.com` in `src/index.html` for a fully offline copy (the page falls back to system
+fonts). `npm run check` rejects other external URLs in the built file.
 
 ## Licence
 

@@ -37,7 +37,10 @@ if (built !== committed)
   fail("index.html is out of date. Run `npm run build` and commit the result.");
 
 const allowed = new Set(["fonts.googleapis.com", "fonts.gstatic.com", "www.w3.org"]);
-for (const m of built.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) {
+// The creator profile is a user-clicked link, not an automatic network request.
+const profileLink = '<a href="https://github.com/AseefBandey">AseefBandey</a>';
+const withoutProfileLink = built.replace(profileLink, "");
+for (const m of withoutProfileLink.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) {
   if (!allowed.has(m[1].toLowerCase())) fail(`privacy guard: unexpected network host ${m[1]}`);
 }
 
