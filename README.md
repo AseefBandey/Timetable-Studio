@@ -5,6 +5,8 @@ classes, meals and routines. One HTML file. No account, no server, no tracking.
 
 > **Live demo:** [Try Timetable Studio](https://aseefbandey.github.io/Timetable-Studio/).
 
+[![Timetable Studio preview showing a generated weekly study schedule](docs/assets/timetable-studio-preview.png)](https://aseefbandey.github.io/Timetable-Studio/)
+
 ## What it does
 
 - **Two ways to build:** answer a few plain questions and get a timetable, or build it yourself
