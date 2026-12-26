@@ -7,7 +7,7 @@ classes, meals and routines. One HTML file. No account, no server, no tracking.
 
 [![Timetable Studio preview showing a generated weekly study schedule](docs/assets/timetable-studio-preview.png)](https://aseefbandey.github.io/Timetable-Studio/)
 
-**After building a timetable:**
+**Building a timetable:**
 
 [![Dark-mode preview of a weekly timetable with two-hour sessions, daily lunch, and the 12-hour clock](docs/assets/timetable-studio-preview-1.png)](https://aseefbandey.github.io/Timetable-Studio/)
 
