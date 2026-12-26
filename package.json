@@ -1,0 +1,29 @@
+{
+  "name": "timetable-studio",
+  "version": "1.0.0",
+  "description": "A free, private study timetable maker. One HTML file, no account, no tracking.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "timetable",
+    "study planner",
+    "schedule",
+    "education",
+    "offline",
+    "privacy"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run format:check && npm run build && npm run check && npm test"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.0"
+  }
+}

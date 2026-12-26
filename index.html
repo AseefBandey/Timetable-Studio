@@ -1,0 +1,5329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timetable Studio: study timetables that fit your week</title>
+<meta name="description" content="A free, private study timetable maker. Add subjects and hours, and it plans your week around classes, meals and routines. No account, no tracking.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Karla:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* timetable-wide base: tokens, layout, forms, buttons */
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #f6f3ec;
+  --card: #fffdf8;
+  --ink: #1f2420;
+  --muted: #5f675f;
+  --line: #e1dccf;
+  --acc: #2f6b57;
+  --acc-ink: #fffdf8;
+  --head: "Fraunces", Georgia, serif;
+  --body: "Karla", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171a;
+    --card: #1b1f22;
+    --ink: #e9e6dd;
+    --muted: #9aa29c;
+    --line: #2b3135;
+    --acc: #7cc3a6;
+    --acc-ink: #10201a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171a;
+  --card: #1b1f22;
+  --ink: #e9e6dd;
+  --muted: #9aa29c;
+  --line: #2b3135;
+  --acc: #7cc3a6;
+  --acc-ink: #10201a;
+}
+html {
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--body);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--head);
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.brand {
+  font: 600 19px var(--head);
+  text-decoration: none;
+}
+.btn {
+  font: 600 15px var(--body);
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.btn.pri {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-ink);
+}
+.btn.sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.hero {
+  display: grid;
+  gap: 36px;
+  padding: 56px 0 48px;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(34px, 6vw, 60px);
+  max-width: 14ch;
+}
+.hero p {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 46ch;
+  margin: 18px 0 26px;
+}
+.art {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+.art small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 2px 4px 8px;
+}
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: 5fr 6fr;
+  }
+}
+section.tool {
+  padding: 24px 0 56px;
+  border-top: 1px solid var(--line);
+}
+section.tool > .wrap > h2 {
+  font-size: clamp(26px, 4vw, 38px);
+  margin-bottom: 6px;
+}
+.lede {
+  color: var(--muted);
+  margin: 0 0 24px;
+  max-width: 60ch;
+}
+.layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: 370px minmax(0, 1fr);
+  }
+  form {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 92px);
+    overflow: auto;
+  }
+}
+form,
+.out,
+#wiz {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  min-width: 0;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+}
+legend {
+  font: 600 18px var(--head);
+  padding: 0;
+  margin-bottom: 8px;
+}
+.hint {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.row {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+.subj {
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr) 76px;
+}
+.subj input[data-f="n"] {
+  grid-column: 1/4;
+}
+.subj .x {
+  justify-self: end;
+}
+.mv {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.mv button {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 16px;
+}
+.mv button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.com {
+  grid-template-columns: minmax(0, 1fr) 36px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.com .sub {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.com .sub select {
+  grid-column: 1/-1;
+}
+input,
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  width: 100%;
+  min-width: 0;
+}
+label {
+  font-size: 14px;
+  color: var(--muted);
+  display: block;
+}
+label input,
+label select {
+  margin-top: 4px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.chk {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink);
+  font-size: 15px;
+  min-height: 44px;
+}
+.chk input {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--acc);
+}
+.x {
+  min-height: 36px;
+  width: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.bar .sp {
+  flex: 1;
+}
+.chip {
+  font: 600 14px var(--body);
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.sum {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+.warn {
+  background: color-mix(in srgb, #c8892b 16%, var(--card));
+  border: 1px solid color-mix(in srgb, #c8892b 50%, var(--line));
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.sty {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.sty input {
+  padding: 0;
+  accent-color: var(--acc);
+}
+.scroll {
+  overflow-x: auto;
+  border-radius: 12px;
+}
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 36px 18px;
+  text-align: center;
+  color: var(--muted);
+}
+</style>
+<style>
+/* timetable themes, grid, sessions, list view */
+/* timetable themes: scoped to .tt so the site chrome stays quiet */
+.tt {
+  --tbg: #fbf8f2;
+  --tink: #252a26;
+  --tmut: #6d736c;
+  --tline: #e6e0d3;
+  --r: 10px;
+  --hr: 46px;
+  --tf: var(--body);
+  background: var(--tbg);
+  color: var(--tink);
+  font-family: var(--tf);
+  border-radius: 12px;
+  padding: 8px;
+  min-width: 0;
+}
+.tt[data-tt="editorial"] {
+  --tbg: #f1ebde;
+  --tink: #1d1b17;
+  --tline: #d3cab6;
+  --tf: var(--head);
+}
+.tt[data-tt="night"] {
+  --tbg: #14171c;
+  --tink: #e6e8ee;
+  --tmut: #8b93a3;
+  --tline: #262b34;
+}
+.tt[data-tt="terminal"] {
+  --tbg: #050a05;
+  --tink: #39ff7a;
+  --tmut: #1f9a4a;
+  --tline: #124a26;
+  --tf: "Space Mono", monospace;
+}
+.tt[data-tt="brutal"] {
+  --tbg: #ffe94d;
+  --tink: #000;
+  --tmut: #222;
+  --tline: #000;
+}
+.tt[data-tt="blueprint"] {
+  --tbg: #0f3f6e;
+  --tink: #e3f2ff;
+  --tmut: #9ac8f0;
+  --tline: rgba(255, 255, 255, 0.28);
+  --tf: "Space Mono", monospace;
+}
+.g {
+  display: grid;
+  grid-template-columns: 44px repeat(var(--D), minmax(0, 1fr));
+  min-width: 640px;
+  font-size: var(--fs, 13px);
+}
+.gh {
+  padding: 6px 4px;
+  text-align: center;
+  color: var(--tmut);
+  font-weight: 600;
+}
+.gt {
+  position: relative;
+  height: calc(var(--H) * var(--hr));
+}
+.gt span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  color: var(--tmut);
+  font-size: 0.85em;
+}
+.gc {
+  position: relative;
+  height: calc(var(--H) * var(--hr));
+  border-left: 1px solid var(--tline);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--hr) - 1px),
+    var(--tline) calc(var(--hr) - 1px) var(--hr)
+  );
+}
+.b {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: var(--r);
+  padding: 4px 7px;
+  overflow: hidden;
+  line-height: 1.2;
+  background: color-mix(in srgb, var(--c) 24%, var(--tbg));
+  border-left: 4px solid var(--c);
+  color: var(--tink);
+}
+.b b {
+  display: block;
+  font-size: 1em;
+  font-weight: var(--fw, 700);
+}
+.b span {
+  display: block;
+  font-size: 0.85em;
+  color: var(--tmut);
+}
+.b.cm {
+  --c: var(--tmut);
+  background: color-mix(in srgb, var(--tmut) 24%, var(--tbg));
+}
+.k0 {
+  --c: #d9694f;
+}
+.k1 {
+  --c: #2f8f7d;
+}
+.k2 {
+  --c: #c99a2e;
+}
+.k3 {
+  --c: #5f7fd0;
+}
+.k4 {
+  --c: #c2557b;
+}
+.k5 {
+  --c: #6f9a4a;
+}
+.tt[data-tt="night"] .b {
+  background: color-mix(in srgb, var(--c) 30%, var(--tbg));
+}
+.tt[data-tt="terminal"] .b,
+.tt[data-tt="blueprint"] .b {
+  background: var(--tbg);
+  border: 1px dashed var(--tink);
+  border-left-width: 1px;
+}
+.tt[data-tt="blueprint"] .b {
+  border-style: solid;
+  border-width: 2px;
+}
+.tt[data-tt="brutal"] .b {
+  background: var(--c);
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  color: #000;
+}
+.tt[data-tt="brutal"] .b span {
+  color: #000;
+}
+.lst h4 {
+  font: 600 17px var(--head);
+  margin: 14px 0 6px;
+}
+.lst ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lst li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: var(--r);
+  background: color-mix(in srgb, var(--c, var(--tmut)) 20%, var(--tbg));
+  border-left: 4px solid var(--c, var(--tmut));
+}
+.lst li time {
+  font-size: 13px;
+  color: var(--tmut);
+  min-width: 96px;
+}
+.lst .free {
+  color: var(--tmut);
+  font-size: 14px;
+}
+.tt[data-today="1"] .gh.today {
+  color: var(--tink);
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+.tt[data-today="1"] .gc.today,
+.tt[data-today="1"] .grc.today {
+  background-color: color-mix(in srgb, var(--tink) 5%, transparent);
+}
+.b[data-id],
+.lst li[data-id] {
+  cursor: pointer;
+}
+.b.done {
+  opacity: 0.5;
+}
+.b.done b,
+.lst li.done span {
+  text-decoration: line-through;
+}
+.lst li input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: none;
+  align-self: center;
+  accent-color: var(--acc);
+}
+.pr {
+  display: grid;
+  grid-template-columns: minmax(80px, 130px) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.pr .tr {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.pr i {
+  display: block;
+  height: 100%;
+  background: var(--c);
+}
+.pr small {
+  color: var(--muted);
+}
+#ov,
+#ov2 {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 12, 10, 0.55);
+}
+#ov[hidden] {
+  display: none;
+}
+#dlg,
+#dlg2 {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+#dlg h3,
+#dlg2 h3 {
+  font-size: 22px;
+}
+.derr {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 14px;
+  color: color-mix(in srgb, #c8452e 75%, var(--ink));
+}
+.dact {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.dact .sp {
+  flex: 1;
+}
+.modes {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+@media (min-width: 700px) {
+  .modes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.mode {
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+.mode b {
+  font: 600 19px var(--head);
+}
+.mode span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.mode[aria-selected="true"] {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+#wiz h3 {
+  font-size: 24px;
+  margin: 10px 0 14px;
+}
+.prg {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.prg i {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+}
+.stack {
+  display: grid;
+  gap: 8px;
+}
+.opt {
+  font: inherit;
+  text-align: left;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.opt:hover {
+  border-color: var(--acc);
+}
+#wiz button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.backbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+.backbar span {
+  flex: 1;
+  min-width: 200px;
+}
+.scr .top,
+.scr .hero,
+.scr form,
+.scr #wiz,
+.scr .modes,
+.scr .lede,
+.scr .tool h2,
+.scr footer,
+.scr .out > .bar,
+.scr .out details,
+.scr #back,
+.scr #csv,
+.scr #exp,
+.scr #eh,
+.scr #selfhint,
+.scr #prog {
+  display: none !important;
+}
+.scr .layout {
+  display: block;
+}
+.scr section.tool {
+  border: 0;
+  padding-top: 12px;
+}
+.tt[data-tt="sakura"] {
+  --tbg: #fff1f3;
+  --tink: #4a2a35;
+  --tmut: #a37c88;
+  --tline: #f6d5dc;
+  --r: 16px;
+}
+.tt[data-tt="mono"] {
+  --tbg: #fcfcfc;
+  --tink: #111;
+  --tmut: #777;
+  --tline: #e4e4e4;
+  --r: 2px;
+}
+.tt[data-tt="mono"] .b {
+  background: #f1f1f1;
+  border-left-color: #111;
+}
+.tt[data-tt="ocean"] {
+  --tbg: #eaf4f7;
+  --tink: #13333f;
+  --tmut: #5d8794;
+  --tline: #cfe3ea;
+  --r: 12px;
+}
+.ttl {
+  font: 600 22px var(--tfh, var(--head));
+  margin: 4px 6px 10px;
+  color: var(--tink);
+}
+#ttl {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  font: 600 26px var(--head);
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+#ttl::placeholder {
+  color: var(--muted);
+}
+#cssbox {
+  margin-top: 12px;
+}
+#cssbox textarea {
+  width: 100%;
+  font:
+    12px/1.5 "Space Mono",
+    monospace;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  margin: 8px 0;
+}
+.menu {
+  position: relative;
+}
+.menu summary {
+  list-style: none;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.pop {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  margin-top: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.4);
+}
+.btn,
+.chip,
+.opt,
+.mode,
+input,
+select {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.12s,
+    box-shadow 0.18s;
+}
+.btn:hover,
+.chip:hover {
+  border-color: var(--acc);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+form,
+.out,
+#wiz {
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 24px 50px -38px rgba(0, 0, 0, 0.4);
+}
+.tt {
+  animation: rise 0.4s ease;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt {
+    animation: none;
+  }
+  .btn,
+  .chip,
+  .opt,
+  .mode,
+  input,
+  select {
+    transition: none;
+  }
+}
+.gr {
+  display: grid;
+  grid-template-columns: 72px calc(var(--H) * var(--pw));
+  font-size: var(--fs, 13px);
+}
+.grt {
+  position: relative;
+  height: 32px;
+}
+.grt span {
+  position: absolute;
+  top: 9px;
+  padding-left: 4px;
+  color: var(--tmut);
+  font-size: 0.85em;
+}
+.grc {
+  position: relative;
+  height: var(--rh);
+  border-top: 1px solid var(--tline);
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(var(--pw) - 1px),
+    var(--tline) calc(var(--pw) - 1px) var(--pw)
+  );
+}
+.gh.rl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 8px;
+  border-top: 1px solid var(--tline);
+}
+.gr .b {
+  top: 4px;
+  bottom: 4px;
+  right: auto;
+}
+.tt[data-upper="1"] .gh {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tt[data-lines="0"] .gc,
+.tt[data-lines="0"] .grc {
+  background-image: none;
+  border-color: transparent;
+}
+.tt[data-fill="solid"] .b {
+  background: var(--c);
+  color: #16130e;
+  border-left-color: rgba(0, 0, 0, 0.25);
+}
+.tt[data-fill="solid"] .b span {
+  color: inherit;
+  opacity: 0.75;
+}
+.tt[data-fill="outline"] .b {
+  background: var(--tbg);
+  border: 1.5px solid var(--c);
+}
+.tt[data-fill="bar"] .b {
+  background: var(--tbg);
+}
+.tt[data-fill] .b.cm {
+  background: color-mix(in srgb, var(--tmut) 24%, var(--tbg));
+  border: 0;
+  border-left: 4px solid var(--tmut);
+  box-shadow: none;
+  color: var(--tink);
+}
+.tt[data-tt="brutal"][data-fill] .b.cm {
+  background: #d6d6d6;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+}
+.tt[data-vt="1"] .g .b {
+  writing-mode: vertical-rl;
+  padding: 8px 5px;
+}
+#tctl label {
+  font-size: 14px;
+}
+#tctl .two {
+  margin-top: 10px;
+}
+#tctl input[type="range"] {
+  padding: 0;
+  accent-color: var(--acc);
+  margin-bottom: 6px;
+}
+@page {
+  size: landscape;
+  margin: 12mm;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 40px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 560px) {
+  .hero {
+    padding-top: 36px;
+  }
+}
+@media print {
+  #today,
+  #wiz,
+  .modes,
+  #back,
+  #exp,
+  #ov,
+  #prog,
+  .top,
+  .hero,
+  form,
+  .bar,
+  .sty,
+  footer,
+  .lede,
+  .tool h2,
+  .sum,
+  .warn {
+    display: none !important;
+  }
+  .out {
+    border: 0;
+    padding: 0;
+  }
+  .scroll {
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+</style>
+<style>
+/* Apple-style UI layer: segmented controls, grouped rows, cards, dialogs */
+/* ===== Apple-style layer ===== */
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e5e5ea;
+  --acc: #0a66d6;
+  --acc-ink: #ffffff;
+  --ok: #34c759;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101012;
+    --card: #1c1c1e;
+    --ink: #f5f5f7;
+    --muted: #98989d;
+    --line: #2c2c2e;
+    --acc: #4c9aff;
+    --acc-ink: #0b0b0c;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101012;
+  --card: #1c1c1e;
+  --ink: #f5f5f7;
+  --muted: #98989d;
+  --line: #2c2c2e;
+  --acc: #4c9aff;
+  --acc-ink: #0b0b0c;
+}
+body {
+  font: 15px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+legend,
+.brand,
+.mode b {
+  font-family: var(--ui);
+  letter-spacing: -0.022em;
+}
+.hero h1 {
+  font-size: clamp(38px, 6.6vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  max-width: 15ch;
+}
+.hero p {
+  font-size: 19px;
+}
+section.tool > .wrap > h2 {
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.top {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.btn {
+  border-radius: 999px;
+  font-weight: 500;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.btn:hover {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  border: 0;
+}
+.btn.pri {
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+.btn.pri:hover {
+  background: var(--acc);
+  filter: brightness(1.08);
+}
+.lnk {
+  font: inherit;
+  color: var(--acc);
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.lnk:hover {
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+}
+form,
+.out,
+#wiz {
+  background: var(--card);
+  border: 0;
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 18px 40px -28px rgba(0, 0, 0, 0.25);
+}
+.chip {
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-weight: 500;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.seg button {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px var(--ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button[aria-selected="true"],
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+#ptabs {
+  margin-bottom: 6px;
+}
+#ctabs {
+  overflow-x: auto;
+}
+.modes {
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.mode {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: center;
+  padding: 10px 12px;
+}
+.mode b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.mode span {
+  font-size: 12px;
+}
+.mode[aria-selected="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.cap {
+  margin: 20px 12px 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.grp {
+  background: var(--bg);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.rw {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink) !important;
+  margin: 0;
+}
+.grp .rw:first-child {
+  border-top: 0;
+}
+.rw > span:first-child {
+  flex: 1;
+}
+.rw select,
+.rw input:not([type="checkbox"]):not([type="range"]) {
+  width: auto;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  text-align: right;
+  font: inherit;
+  max-width: 60%;
+}
+.rw input[type="range"] {
+  width: 55%;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--acc);
+}
+.rwc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rwc input {
+  width: 64px !important;
+}
+.rw input[type="checkbox"],
+.chk input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 51px;
+  height: 31px;
+  min-height: 31px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.2s;
+  margin: 0;
+  border: 0;
+}
+.rw input[type="checkbox"]::after,
+.chk input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s;
+}
+.rw input[type="checkbox"]:checked,
+.chk input[type="checkbox"]:checked {
+  background: var(--ok);
+}
+.rw input[type="checkbox"]:checked::after,
+.chk input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}
+#subs .subj,
+#coms .com {
+  background: var(--bg);
+  border: 0;
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+#subs input,
+#subs select,
+#coms input,
+#coms select {
+  background: var(--card);
+  border: 0;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.foot {
+  margin-top: 22px;
+}
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pane .btn {
+  margin: 4px 0;
+}
+#wiz h3 {
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.opt {
+  border: 0;
+  background: var(--bg);
+  border-radius: 14px;
+  min-height: 52px;
+}
+.opt:hover {
+  background: color-mix(in srgb, var(--acc) 10%, var(--bg));
+}
+.prg i {
+  background: var(--acc);
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 2px 4px 12px;
+}
+.sn b {
+  display: block;
+  font: 700 30px/1.1 var(--ui);
+  letter-spacing: -0.03em;
+}
+.sn span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dbars {
+  display: grid;
+  grid-template-columns: repeat(var(--D), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 4px 18px;
+}
+.db {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.db small {
+  color: var(--ink);
+  font-size: 12px;
+}
+.bar2 {
+  position: relative;
+  width: 100%;
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.bar2 i {
+  width: 56%;
+  background: var(--acc);
+  border-radius: 6px 6px 2px 2px;
+  min-height: 2px;
+}
+.bar2 u {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--muted);
+}
+.sum {
+  display: none;
+}
+.cust textarea.code {
+  width: 100%;
+  font:
+    12px/1.55 "Space Mono",
+    ui-monospace,
+    monospace;
+  padding: 12px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  resize: vertical;
+}
+.expv {
+  margin-top: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: repeating-conic-gradient(#d9d9de 0 25%, #fff 0 50%) 0 0/16px 16px;
+}
+.expv canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#ttl {
+  font: 700 28px var(--ui);
+  letter-spacing: -0.03em;
+}
+.tt .sub {
+  margin: 0 6px 10px;
+  color: var(--tmut);
+  font-size: 0.95em;
+}
+.tt .th,
+.tt .tf {
+  padding: 0 2px;
+}
+.scr .cust,
+.scr #stats {
+  display: none !important;
+}
+.scr .stats {
+  display: none;
+}
+@media print {
+  .cust,
+  #stats,
+  #ov2 {
+    display: none !important;
+  }
+}
+@media (max-width: 560px) {
+  .rw select,
+  .rw input:not([type="checkbox"]):not([type="range"]) {
+    max-width: 52%;
+  }
+  .stats {
+    gap: 8px 20px;
+  }
+  .sn b {
+    font-size: 24px;
+  }
+  form,
+  .out,
+  #wiz {
+    padding: 16px;
+    border-radius: 20px;
+  }
+}
+</style>
+<style>
+/* hero, live-time line, day view, mobile rules */
+/* ===== hero, live line, day view ===== */
+.hero h1 {
+  font-size: clamp(38px, 5.4vw, 60px);
+}
+.hero {
+  gap: 48px;
+}
+.art {
+  border: 0;
+  background: var(--card);
+  border-radius: 32px;
+  padding: 22px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 34px 64px -38px rgba(0, 0, 0, 0.35);
+}
+.hooks {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0 0;
+  display: grid;
+  gap: 12px;
+  max-width: 48ch;
+  color: var(--muted);
+  font-size: 15px;
+}
+.hooks b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px solid var(--now, #ff3b30);
+  z-index: 3;
+  pointer-events: none;
+}
+.now::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--now, #ff3b30);
+}
+.nowv {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px solid var(--now, #ff3b30);
+  z-index: 3;
+  pointer-events: none;
+}
+.g.one {
+  min-width: 0;
+}
+.dt {
+  margin: 0 0 10px;
+  overflow-x: auto;
+}
+.dt button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+}
+.dt + .tt .gh {
+  font-size: 1.05em;
+}
+@media (max-width: 700px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .hero {
+    padding: 26px 0 30px;
+    gap: 26px;
+  }
+  .hero h1 {
+    font-size: 40px;
+  }
+  .hero p {
+    font-size: 17px;
+    margin: 14px 0 22px;
+  }
+  .hooks {
+    margin-top: 24px;
+  }
+  .art {
+    border-radius: 24px;
+    padding: 14px;
+  }
+  section.tool {
+    padding-bottom: 40px;
+  }
+  .layout {
+    gap: 14px;
+  }
+  form,
+  .out,
+  #wiz {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  .out > .bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-left: -4px;
+    margin-right: -4px;
+    padding: 2px 4px;
+  }
+  .out > .bar::-webkit-scrollbar {
+    display: none;
+  }
+  .out > .bar .btn,
+  .out > .bar .seg,
+  .out > .bar details {
+    flex: none;
+  }
+  .pop {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    margin: 0;
+    z-index: 60;
+    box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.5);
+  }
+  .pop button {
+    min-height: 46px;
+  }
+  #ov,
+  #ov2 {
+    align-items: flex-end;
+    padding: 0;
+  }
+  #dlg,
+  #dlg2 {
+    max-width: none;
+    border-radius: 24px 24px 0 0;
+    max-height: 92vh;
+    overflow: auto;
+    padding: 20px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  input,
+  select,
+  textarea,
+  .rw select,
+  .rw input:not([type="checkbox"]):not([type="range"]) {
+    font-size: 16px;
+  }
+  .foot {
+    position: sticky;
+    bottom: 0;
+    margin: 18px -16px -16px;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to bottom, transparent, var(--card) 30%);
+    border-radius: 0 0 20px 20px;
+    z-index: 5;
+  }
+  .mode span {
+    display: none;
+  }
+  .btn,
+  .chip,
+  .seg button {
+    min-height: 44px;
+  }
+  .btn.sm {
+    min-height: 40px;
+  }
+  #ctabs button {
+    flex: none;
+  }
+  .stats {
+    margin-bottom: 8px;
+  }
+  .dbars {
+    gap: 4px;
+  }
+  .bar2 {
+    height: 52px;
+  }
+  .tt {
+    padding: 6px;
+  }
+  .ttl {
+    font-size: 20px;
+  }
+}
+</style>
+<style>
+/* menus, Customize disclosure, animated hero */
+/* ===== menus, customize disclosure, animated hero ===== */
+.pop {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 250px;
+  padding: 6px;
+  align-items: stretch;
+}
+.pl {
+  margin: 10px 10px 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.pl:first-child {
+  margin-top: 4px;
+}
+.mi {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.mi:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.mi[hidden] {
+  display: none;
+}
+.cust {
+  margin-top: 18px;
+}
+.cust > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-weight: 600;
+}
+.cust > summary::-webkit-details-marker {
+  display: none;
+}
+.cust > summary small {
+  flex: 1;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+  font-size: 13px;
+}
+.cust > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+  margin-left: 4px;
+}
+.cust[open] > summary::after {
+  transform: rotate(45deg);
+}
+.art {
+  padding: 24px 24px 20px;
+  overflow: hidden;
+}
+.hw-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.hw-top b {
+  font: 700 44px/1 var(--ui);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.4ch;
+}
+.hw-top span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.hw-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.hw-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--acc);
+  border-radius: 3px;
+  transition: width 0.45s ease;
+}
+.hw-grid {
+  display: grid;
+  grid-template-columns: 38px repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  --hwh: 330px;
+}
+.hw-ax {
+  position: relative;
+  margin-top: 24px;
+  height: var(--hwh);
+}
+.hw-ax em {
+  position: absolute;
+  right: 4px;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+.hw-col > span {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  height: 24px;
+}
+.hw-track {
+  position: relative;
+  height: var(--hwh);
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(9.0909% - 1px),
+    var(--line) calc(9.0909% - 1px) 9.0909%
+  );
+}
+.hw-b {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  overflow: hidden;
+  line-height: 1.2;
+  background: color-mix(in srgb, var(--c) 22%, var(--card));
+  border-left: 3px solid var(--c);
+  color: var(--ink);
+}
+.hw-b.fx {
+  --c: var(--muted);
+  font-weight: 500;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--muted) 22%, var(--card));
+}
+.hw-b.s {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.hw-b.s.in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-b.s,
+  .hw-bar i {
+    transition: none;
+  }
+}
+@media (max-width: 700px) {
+  .art {
+    padding: 16px 14px 14px;
+  }
+  .hw-grid {
+    --hwh: 250px;
+    gap: 4px;
+    grid-template-columns: 30px repeat(5, minmax(0, 1fr));
+  }
+  .hw-top b {
+    font-size: 34px;
+  }
+  .hw-b {
+    font-size: 10px;
+    padding: 3px 4px;
+  }
+  .pop {
+    padding: 8px;
+  }
+  .mi {
+    min-height: 48px;
+  }
+}
+#subs select {
+  padding: 0 4px 0 8px;
+  font-size: 14px;
+}
+.com.auto {
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+}
+.com.auto .cn {
+  font-weight: 600;
+  padding-left: 4px;
+}
+.com.auto .ca {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--muted);
+  padding-left: 4px;
+}
+.com.auto .lnk {
+  padding: 2px 4px;
+  font-size: 13px;
+}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="#">Timetable Studio</a><span style="display:flex;gap:8px"><button type="button" class="btn sm" id="skin" aria-label="Colour mode">Auto</button><a class="btn sm pri" href="#build">Build yours</a></span></div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Fit your study hours into the week you actually have</h1>
+    <p>List your subjects and how many hours each needs. Timetable Studio places the sessions around classes and commitments, with no overlaps, then lets you restyle the result.</p>
+    <a class="btn pri" href="#build">Build my timetable</a>
+    
+  </div>
+  <div class="art" id="art"></div>
+</div>
+
+<section class="tool" id="build"><div class="wrap">
+  <h2>Build your timetable</h2>
+  <p class="lede">Everything stays in this browser. Higher-priority subjects are placed first and each subject is spread over different days. Click any session to move it, rename it, recolour it or delete it; edited sessions stay put when you regenerate.</p>
+  <div class="modes" role="tablist" aria-label="How do you want to build it?"><button class="mode" role="tab" data-mode="guide"><b>Ask me questions</b><span>Answer a few plain questions and get a timetable made for you.</span></button><button class="mode" role="tab" data-mode="self"><b>Build it myself</b><span>Fill from your subjects or start blank, then place every session yourself.</span></button></div>
+  <div class="layout">
+    <div id="wiz"></div>
+    <form id="f" onsubmit="return false">
+      <div class="seg" id="ptabs" role="tablist"><button type="button" data-pt="subjects">Subjects</button><button type="button" data-pt="schedule">Schedule</button><button type="button" data-pt="breaks">Breaks</button><button type="button" data-pt="goals">Goals</button></div>
+      <div class="pane" data-pt="subjects"><p class="cap">What you are studying</p><p class="hint" style="margin:0 12px 10px">Name, hours, weekly or daily, priority. Use the arrows to set the order; each day follows your sequence.</p><div id="subs" data-list="subs"></div><button type="button" class="btn sm" id="addS">Add subject</button></div>
+      <div class="pane" data-pt="schedule" hidden>
+        <p class="cap">Study window</p><div class="grp"><label class="rw"><span>From</span><input type="time" id="from"></label><label class="rw"><span>Until</span><input type="time" id="to"></label></div>
+        <p class="cap">Days</p><div class="grp"><label class="rw"><span>Include weekends</span><input type="checkbox" id="wkend"></label><label class="rw"><span>Study every day</span><input type="checkbox" id="every"></label></div>
+        <p class="cap">Sessions</p><div class="grp"><label class="rw"><span>Best time of day</span><select id="pref"><option value="any">No preference</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
+          <label class="rw"><span>Subject sequence</span><select id="seq"><option value="priority">By priority</option><option value="order">My list order</option></select></label>
+          <label class="rw"><span>Session length</span><select id="len"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></label>
+          <label class="rw"><span>Gap between sessions</span><select id="brk"><option value="0">None</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
+          <label class="rw"><span>Daily study limit</span><select id="cap"><option value="3">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option></select></label></div>
+        <p class="cap">Display</p><div class="grp"><label class="rw"><span>Clock</span><select id="h24"><option value="1">24-hour</option><option value="0">12-hour</option></select></label></div>
+      </div>
+      <div class="pane" data-pt="breaks" hidden><p class="cap">Quick add</p><div class="grp"><label class="rw"><span>Add a break or routine</span><select id="qadd"></select></label></div>
+        <p class="cap">Your breaks, classes and routines</p><p class="hint" style="margin:0 12px 10px">Nothing is placed over these.</p><div id="coms" data-list="coms"></div><button type="button" class="btn sm" id="addC">Add your own</button></div>
+      <div class="pane" data-pt="goals" hidden><p class="cap">Study target</p>
+        <div class="grp"><label class="rw"><span>Target</span><span class="rwc"><input type="number" data-k="tgt.v" id="tgv" min="0" max="80" step="0.5" placeholder="0"><select data-k="tgt.u" id="tgu"><option value="w">hours per week</option><option value="d">hours per day</option></select></span></label></div>
+        <p class="hint" id="tgc2" style="margin:8px 12px"></p>
+        <button type="button" class="btn sm" id="split">Split target across my subjects</button>
+        <p class="hint" style="margin:14px 12px 0">Set either one and the other is worked out for you. The timetable shows how close it gets.</p></div>
+      <div class="foot"><button type="button" class="btn pri" id="gen" style="width:100%">Generate timetable</button><div class="links"><button type="button" class="lnk" id="blank">Blank grid</button><button type="button" class="lnk" id="reset">Start over</button></div></div>
+    </form>
+
+    <div class="out">
+      <input id="ttl" aria-label="Timetable title" placeholder="Name your timetable" maxlength="50">
+      <div class="bar">
+        <div class="seg"><button data-v="grid" aria-pressed="true">Grid</button><button data-v="list" aria-pressed="false">List</button><button data-v="day" aria-pressed="false">Day</button></div>
+        <span class="sp"></span>
+        <button class="btn sm" id="addSess">Add session</button><details class="menu" id="edm"><summary class="btn sm">Edit</summary><div class="pop"><button class="mi" id="cpd">Copy a day</button><button class="mi" id="undo">Undo</button><button class="mi" id="again">Rearrange</button><button class="mi" id="scr">Screen view</button></div></details><details class="menu" id="exp"><summary class="btn sm">Export</summary><div class="pop"><p class="pl">Images and documents</p><button class="mi" id="pngd" hidden>PNG image</button><button class="mi" id="pdfd" hidden>PDF (vector)</button><button class="mi" id="jpgd" hidden>JPEG image</button><button class="mi" id="svgd" hidden>SVG (vector)</button><p class="pl">Data</p><button class="mi" id="ics" hidden>Calendar file (.ics)</button><button class="mi" id="csvd" hidden>CSV file</button><button class="mi" id="copy">Copy as CSV</button><button class="mi" id="bakd" hidden>Backup (.json)</button><label class="mi" for="restf">Restore a backup</label><p class="pl">Settings</p><button class="mi" id="exs">Export settings</button><p class="hint" id="eh" hidden style="margin:2px 10px 6px">The .ics repeats weekly.</p></div></details><input type="file" id="restf" accept=".json,application/json" hidden>
+      </div>
+      
+      <p class="sum" id="sum" role="status"></p><div id="stats"></div><p class="hint" id="selfhint" hidden>Click an empty spot in the grid to add a session there, or use Auto-fill from my subjects.</p><div id="warn"></div>
+      <div id="tt"></div>
+      
+      <details class="cust" id="cust"><summary><span>Customize</span><small>Theme, layout, text, template, export</small></summary><div class="seg" id="ctabs" role="tablist" style="margin-top:12px"></div><div id="cbody"></div></details>
+      <textarea id="csv" hidden readonly rows="6" style="width:100%;margin-top:12px"></textarea>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Your plan is saved in this browser only and is never uploaded. To save a PDF or image, use Export.</div></footer>
+
+<div id="ov" hidden><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh">
+  <h3 id="dh">Edit session</h3>
+  <label>Subject<input id="ds" list="dsl" maxlength="40" autocomplete="off"></label><datalist id="dsl"></datalist>
+  <label>Colour<select id="dcol"><option value="">Automatic</option><option value="0">Coral</option><option value="1">Teal</option><option value="2">Gold</option><option value="3">Blue</option><option value="4">Rose</option><option value="5">Green</option></select></label>
+  <label>Day<select id="dd"></select></label>
+  <div class="two"><label>Starts<input type="time" id="dst"></label><label>Ends<input type="time" id="den"></label></div>
+  <label>Note<input id="dnote" maxlength="60" placeholder="Optional, for example Chapter 4"></label>
+  <div><span class="hint" style="display:block;margin-bottom:6px">Also add on</span><div class="bar" id="rp" style="margin:0"></div></div>
+  <p class="derr" id="derr" role="alert"></p>
+  <div class="dact"><button class="btn sm" id="ddel">Delete</button><span class="sp"></span><button class="btn sm" id="dcan">Cancel</button><button class="btn sm pri" id="dsv">Save</button></div>
+</div></div>
+<div id="ov2" hidden><div id="dlg2" role="dialog" aria-modal="true"><h3>Copy a day</h3><div class="grp"><label class="rw"><span>Copy from</span><select id="cfrom"></select></label></div><p class="cap" style="margin:4px 4px 0">To</p><div class="bar" id="cto" style="margin:0"></div><div class="seg" id="cmode"><button type="button" data-cm="add" aria-selected="true">Add to those days</button><button type="button" data-cm="replace" aria-selected="false">Replace those days</button></div><p class="derr" id="cmsg" role="alert"></p><div class="dact"><span class="sp"></span><button class="btn sm" id="ccan" type="button">Cancel</button><button class="btn sm pri" id="capp" type="button">Copy</button></div></div></div>
+<button class="btn sm" id="xscr" hidden style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40">Exit screen view</button>
+<script>
+/**
+ * State, constants, defaults and small helpers. Loaded first; no DOM work.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+var DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  DL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+var TH = [
+  ["soft", "Soft"],
+  ["editorial", "Editorial"],
+  ["night", "Night"],
+  ["terminal", "Terminal"],
+  ["brutal", "Brutalist"],
+  ["blueprint", "Blueprint"],
+  ["sakura", "Sakura"],
+  ["mono", "Mono"],
+  ["ocean", "Ocean"],
+  ["custom", "My CSS"],
+];
+var SCSS = [
+  "/* Your template. Everything below applies live to the timetable only. */",
+  "--tbg:#fffaf0;     /* background */",
+  "--tink:#2b2b2b;    /* text */",
+  "--tmut:#8a8478;    /* muted text, hours */",
+  "--tline:#e8dfcc;   /* grid lines */",
+  "--r:6px;           /* session corner radius */",
+  "--tf:Georgia,serif; /* font */",
+  ".ttl{font-size:30px;text-align:center}   /* title */",
+  ".gh{font-style:italic}                    /* day names */",
+  ".gt span,.grt span{letter-spacing:.04em}  /* hour labels */",
+  ".b{box-shadow:0 1px 0 var(--tline)}       /* sessions */",
+  ".b b{font-size:1.05em}                    /* subject name */",
+  ".b span{font-style:italic}                /* time and note */",
+  ".k0{--c:#e76f51}.k1{--c:#2a9d8f}.k2{--c:#e9c46a}  /* colours */",
+].join("\n");
+var DEF = {
+  subs: [
+    { n: "Mathematics", h: 4, p: 3 },
+    { n: "Biology", h: 3, p: 2 },
+    { n: "History", h: 2, p: 1 },
+  ],
+  from: "08:00",
+  to: "20:00",
+  wkend: true,
+  pref: "any",
+  len: 60,
+  brk: 10,
+  com: [{ t: "Classes", d: "wk", s: "09:00", e: "12:00" }],
+  tt: "soft",
+  rad: 10,
+  hr: 46,
+  seed: 0,
+  view: "grid",
+  gen: false,
+  cap: 6,
+  h24: 1,
+  sess: [],
+  left: 0,
+  mode: "guide",
+  every: false,
+  css: SCSS,
+  title: "My study week",
+  hhtml:
+    '<h3 class="ttl">{{title}}</h3>\n<p class="sub">{{hours}} planned across {{days}} days · {{today}}</p>',
+  fhtml: "",
+  ctab: "theme",
+  ptab: "subjects",
+  tgt: { u: "w", v: 0 },
+  ex: {
+    fmt: "png",
+    scale: 4,
+    bg: "theme",
+    pad: 28,
+    title: 1,
+    legend: 1,
+    foot: 0,
+    page: "a4",
+    pori: "auto",
+    th: "",
+    name: "study-timetable",
+  },
+  orient: "cols",
+  fill: "tint",
+  vtext: 0,
+  tfont: "",
+  tw: 700,
+  tsize: 13,
+  times: true,
+  upper: false,
+  long: false,
+  lines: true,
+  fit: false,
+  now: false,
+  today: false,
+  seq: "priority",
+  skin: "auto",
+  dsel: -1,
+};
+var PRE = {
+  EXAMS: {
+    label: "Exam season",
+    len: 90,
+    brk: 15,
+    cap: 8,
+    pref: "morning",
+    every: true,
+    wkend: true,
+  },
+  DAILY: { label: "Daily habit", len: 45, brk: 10, cap: 3, every: true, wkend: true },
+  SKILL: { label: "New skill", len: 45, brk: 10, cap: 4, every: true, wkend: true, pref: "any" },
+  SCHOOL: {
+    label: "After school",
+    from: "16:00",
+    to: "21:00",
+    wkend: false,
+    len: 45,
+    cap: 3,
+    brk: 10,
+  },
+  CATCH: { label: "Catch up", len: 90, brk: 15, cap: 8, every: false, wkend: true },
+  NIGHTOWL: { label: "Night owl", from: "16:00", to: "23:30", pref: "evening" },
+  EARLYBIRD: { label: "Early bird", from: "05:30", to: "14:00", pref: "morning" },
+};
+var st = JSON.parse(JSON.stringify(DEF)),
+  P = null;
+try {
+  var sv = localStorage.getItem("tts-v1");
+  if (sv) st = Object.assign({}, DEF, JSON.parse(sv));
+} catch (e) {}
+st.ex = Object.assign({}, DEF.ex, st.ex);
+if (!st.ex.v2) {
+  st.ex.scale = Math.max(+st.ex.scale || 0, 4);
+  st.ex.v2 = 1;
+}
+if (!st.v10) {
+  st.now = false;
+  st.v10 = 1;
+}
+st.tgt = Object.assign({}, DEF.tgt, st.tgt);
+function save() {
+  try {
+    localStorage.setItem("tts-v1", JSON.stringify(st));
+  } catch (e) {}
+}
+function $(i) {
+  return document.getElementById(i);
+}
+function getK(k) {
+  return k.split(".").reduce(function (o, x) {
+    return o && o[x];
+  }, st);
+}
+function setK(k, v) {
+  var a = k.split("."),
+    o = st,
+    i;
+  for (i = 0; i < a.length - 1; i++) o = o[a[i]];
+  o[a[a.length - 1]] = v;
+}
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+function m(t) {
+  var a = (t || "0:0").split(":");
+  return +a[0] * 60 + +a[1];
+}
+function f(n) {
+  return ("0" + Math.floor(n / 60)).slice(-2) + ":" + ("0" + (n % 60)).slice(-2);
+}
+function daysOf(d) {
+  return d === "wk"
+    ? [0, 1, 2, 3, 4]
+    : d === "all"
+      ? [0, 1, 2, 3, 4, 5, 6]
+      : d === "we"
+        ? [5, 6]
+        : [+d];
+}
+</script>
+<script>
+/**
+ * The scheduler: places study sessions around commitments. Pure logic, unit-tested.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* scheduler */
+var UID = Date.now() % 1000000;
+function uid() {
+  return ++UID;
+}
+function plan(s, seed, pins) {
+  pins = pins || [];
+  var D = s.wkend ? 7 : 5,
+    S = m(s.from),
+    E = m(s.to),
+    L = +s.len,
+    B = +s.brk,
+    busy = [],
+    i;
+  for (i = 0; i < 7; i++) busy.push([]);
+  s.com.forEach(function (c) {
+    daysOf(c.d).forEach(function (d) {
+      if (d < D && m(c.e) > m(c.s)) busy[d].push([m(c.s), m(c.e)]);
+    });
+  });
+  var jobs = [],
+    out = [],
+    left = [],
+    load = [0, 0, 0, 0, 0, 0, 0];
+  pins.forEach(function (q) {
+    if (q.d < D) {
+      out.push(Object.assign({}, q));
+      busy[q.d].push([q.s, q.e]);
+      load[q.d] += q.e - q.s;
+    }
+  });
+  s.subs.forEach(function (x, idx) {
+    var tot =
+      Math.round(x.h * 60 * (x.u === "d" ? D : 1)) -
+      pins
+        .filter(function (q) {
+          return q.n === x.n;
+        })
+        .reduce(function (a, q) {
+          return a + q.e - q.s;
+        }, 0);
+    if (!x.n.trim() || !(tot > 0)) return;
+    var dly = x.u === "d",
+      n = dly ? D : Math.max(1, Math.min(D, Math.round(tot / L))),
+      len = Math.max(15, Math.round(tot / n / 5) * 5);
+    for (var k = 0; k < n; k++)
+      jobs.push({ i: idx, x: x, len: len, t: (Math.floor((k * D) / n) + idx + seed) % D, k: k });
+  });
+  jobs.sort(function (a, b) {
+    return s.seq === "order" ? a.i - b.i || a.k - b.k : b.x.p - a.x.p || a.k - b.k || a.i - b.i;
+  });
+  var start = { any: S, morning: S, afternoon: 720, evening: 1020 }[s.pref] || S;
+  jobs.forEach(function (j) {
+    var order = [],
+      o;
+    for (o = 0; o < D; o++) {
+      [o, -o].forEach(function (z) {
+        var d = (((j.t + z) % D) + D) % D;
+        if (order.indexOf(d) < 0) order.push(d);
+      });
+    }
+    var done = false;
+    [0, 1].forEach(function (pass) {
+      if (done) return;
+      order.forEach(function (d) {
+        if (done) return;
+        if (
+          pass === 0 &&
+          out.some(function (q) {
+            return q.d === d && q.i === j.i;
+          })
+        )
+          return;
+        if (load[d] + j.len > s.cap * 60) return;
+        var lo = Math.max(S, start),
+          c = [],
+          t;
+        for (t = lo; t + j.len <= E; t += 15) c.push(t);
+        for (t = S; t < lo && t + j.len <= E; t += 15) c.push(t);
+        var at = c.find(function (t) {
+          return busy[d].every(function (r) {
+            return t >= r[1] + B || t + j.len <= r[0] - B;
+          });
+        });
+        if (at !== undefined) {
+          out.push({
+            id: uid(),
+            d: d,
+            s: at,
+            e: at + j.len,
+            i: j.i,
+            n: j.x.n,
+            pin: false,
+            done: false,
+          });
+          busy[d].push([at, at + j.len]);
+          load[d] += j.len;
+          done = true;
+        }
+      });
+    });
+    if (!done) left.push(j.len);
+  });
+  function fitAt(d, len) {
+    var c = [],
+      t;
+    for (t = S; t + len <= E; t += 15) c.push(t);
+    return c.find(function (t) {
+      return busy[d].every(function (r) {
+        return t >= r[1] + B || t + len <= r[0] - B;
+      });
+    });
+  }
+  var cnt = function (d) {
+    return out.filter(function (z) {
+      return z.d === d;
+    }).length;
+  };
+  if (s.every)
+    for (var d0 = 0; d0 < D; d0++) {
+      if (cnt(d0)) continue;
+      var cand = out
+        .filter(function (q) {
+          return !q.pin && cnt(q.d) > 1;
+        })
+        .sort(function (a, b) {
+          return cnt(b.d) - cnt(a.d) || b.s - a.s;
+        });
+      for (var ci = 0; ci < cand.length; ci++) {
+        var q = cand[ci],
+          len = q.e - q.s,
+          at = fitAt(d0, len);
+        if (at !== undefined && load[d0] + len <= s.cap * 60) {
+          busy[q.d] = busy[q.d].filter(function (r) {
+            return r[0] !== q.s;
+          });
+          load[q.d] -= len;
+          q.d = d0;
+          q.s = at;
+          q.e = at + len;
+          busy[d0].push([at, at + len]);
+          load[d0] += len;
+          break;
+        }
+      }
+    }
+  return {
+    out: out.sort(function (a, b) {
+      return a.d - b.d || a.s - b.s;
+    }),
+    left: left.reduce(function (a, b) {
+      return a + b;
+    }, 0),
+    D: D,
+  };
+}
+</script>
+<script>
+/**
+ * Timetable rendering: grid, rows layout, day view, list view, stats header.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+
+// Custom CSS template: a <style> element that holds the user's CSS (scoped to the timetable).
+var US = document.createElement("style");
+document.head.appendChild(US);
+function applyCss() {
+  US.textContent = st.tt === "custom" ? '.tt[data-tt="custom"]{' + st.css + "\n}" : "";
+}
+
+/* rendering */
+var TD = (new Date().getDay() + 6) % 7;
+function cc(q) {
+  return (q.col != null ? q.col : q.i) % 6;
+}
+function ft(n) {
+  if (+st.h24) return f(n);
+  var h = Math.floor(n / 60),
+    mi = n % 60;
+  return (h % 12 || 12) + (mi ? ":" + ("0" + mi).slice(-2) : "") + (h % 24 < 12 ? " am" : " pm");
+}
+function rng(q) {
+  return ft(q.s) + "–" + ft(q.e);
+}
+function hh(n) {
+  return (n / 60).toFixed(1).replace(".0", "") + " h";
+}
+var winS = 480,
+  winE = 1200,
+  lastPw = 92,
+  FONTS = {
+    Karla: "'Karla',system-ui,sans-serif",
+    Fraunces: "'Fraunces',Georgia,serif",
+    "Space Mono": "'Space Mono',monospace",
+    System: "system-ui,sans-serif",
+  };
+function win(p, s) {
+  var S = m(s.from),
+    E = m(s.to);
+  if (st.fit && p.out.length) {
+    var a = [],
+      b = [];
+    p.out.forEach(function (q) {
+      a.push(q.s);
+      b.push(q.e);
+    });
+    s.com.forEach(function (c) {
+      a.push(m(c.s));
+      b.push(m(c.e));
+    });
+    S = Math.max(S, Math.floor(Math.min.apply(0, a) / 60) * 60);
+    E = Math.min(E, Math.ceil(Math.max.apply(0, b) / 60) * 60);
+  }
+  if (E <= S) E = S + 60;
+  return [S, E];
+}
+function dn(d) {
+  return st.long ? DL[d] : DN[d];
+}
+function tx(q) {
+  return (st.times ? rng(q) : "") + (q.note ? (st.times ? " · " : "") + esc(q.note) : "");
+}
+function ttA(tt) {
+  return (
+    'data-today="' +
+    (st.today ? 1 : 0) +
+    '" data-tt="' +
+    (tt || st.tt) +
+    '" data-fill="' +
+    st.fill +
+    '" data-upper="' +
+    (st.upper ? 1 : 0) +
+    '" data-lines="' +
+    (st.lines ? 1 : 0) +
+    '" data-vt="' +
+    (+st.vtext ? 1 : 0) +
+    '" style="--r:' +
+    st.rad +
+    "px;--fs:" +
+    st.tsize +
+    "px;--fw:" +
+    st.tw +
+    (st.tfont && FONTS[st.tfont] ? ";--tf:" + FONTS[st.tfont] + ";--tfh:" + FONTS[st.tfont] : "") +
+    '"'
+  );
+}
+function gridRows(p, s, hr, ro) {
+  var D = p.D,
+    w = win(p, s),
+    S = w[0],
+    E = w[1],
+    H = Math.ceil((E - S) / 60),
+    pw = document.body.classList.contains("scr")
+      ? Math.max(44, Math.floor((innerWidth - 150) / H))
+      : hr * 2,
+    rh = Math.max(54, hr + 12),
+    h,
+    d,
+    k;
+  winS = S;
+  winE = E;
+  lastPw = pw;
+  h =
+    '<div class="gr" style="--H:' +
+    H +
+    ";--pw:" +
+    pw +
+    "px;--rh:" +
+    rh +
+    'px"><div class="gh"></div><div class="grt">';
+  for (k = 0; k < H; k++)
+    h += '<span style="left:calc(' + k + '*var(--pw))">' + ft(S + k * 60) + "</span>";
+  h += "</div>";
+  for (d = 0; d < D; d++) {
+    h +=
+      '<div class="gh rl' +
+      (d === TD ? " today" : "") +
+      '">' +
+      dn(d) +
+      '</div><div class="grc' +
+      (d === TD ? " today" : "") +
+      '" data-d="' +
+      d +
+      '">';
+    s.com.forEach(function (c) {
+      if (daysOf(c.d).indexOf(d) < 0) return;
+      var a = Math.max(S, m(c.s)),
+        b = Math.min(E, m(c.e));
+      if (b > a) h += blk(a, b, S, pw, "cm", c.t, "", "", 1);
+    });
+    p.out.forEach(function (q) {
+      if (q.d === d && q.e > S && q.s < E)
+        h += blk(
+          Math.max(q.s, S),
+          Math.min(q.e, E),
+          S,
+          pw,
+          "k" + cc(q),
+          q.n,
+          tx(q),
+          ro ? "" : q.id,
+          1,
+        );
+    });
+    h += nowL(d, S, E, pw, 1) + "</div>";
+  }
+  return h + "</div>";
+}
+function grid(p, s, hr, ro) {
+  if (st.orient === "rows" && st.view !== "day") return gridRows(p, s, hr, ro);
+  var D = p.D,
+    w = win(p, s),
+    S = w[0],
+    E = w[1];
+  winS = S;
+  winE = E;
+  var DS =
+      st.view === "day"
+        ? [dayIdx(D)]
+        : Array.from({ length: D }, function (_, i) {
+            return i;
+          }),
+    H = Math.ceil((E - S) / 60),
+    h =
+      '<div class="g' +
+      (st.view === "day" ? " one" : "") +
+      '" style="--D:' +
+      DS.length +
+      ";--H:" +
+      H +
+      ";--hr:" +
+      hr +
+      'px"><div class="gh"></div>',
+    d,
+    k;
+  DS.forEach(function (d) {
+    h += '<div class="gh' + (d === TD ? " today" : "") + '">' + dn(d) + "</div>";
+  });
+  h += '<div class="gt">';
+  for (k = 0; k < H; k++)
+    h += '<span style="top:calc(' + k + '*var(--hr))">' + ft(S + k * 60) + "</span>";
+  h += "</div>";
+  DS.forEach(function (d) {
+    h += '<div class="gc' + (d === TD ? " today" : "") + '" data-d="' + d + '">';
+    s.com.forEach(function (c) {
+      if (daysOf(c.d).indexOf(d) < 0) return;
+      var a = Math.max(S, m(c.s)),
+        b = Math.min(E, m(c.e));
+      if (b > a) h += blk(a, b, S, hr, "cm", c.t, "", "");
+    });
+    p.out.forEach(function (q) {
+      if (q.d === d && q.e > S && q.s < E)
+        h += blk(
+          Math.max(q.s, S),
+          Math.min(q.e, E),
+          S,
+          hr,
+          "k" + cc(q),
+          q.n,
+          tx(q),
+          ro ? "" : q.id,
+        );
+    });
+    h += nowL(d, S, E, hr, 0) + "</div>";
+  });
+  return h + "</div>";
+}
+function nowL(d, S, E, u, rw) {
+  if (!st.now || d !== TD) return "";
+  var n = new Date(),
+    mn = n.getHours() * 60 + n.getMinutes();
+  if (mn < S || mn > E) return "";
+  return (
+    '<div class="' +
+    (rw ? "nowv" : "now") +
+    '" style="' +
+    (rw ? "left:" : "top:") +
+    ((mn - S) / 60) * u +
+    'px"></div>'
+  );
+}
+function dayIdx(D) {
+  var x = st.dsel;
+  return x >= 0 && x < D ? x : Math.min(TD, D - 1);
+}
+function dtabs() {
+  var c = dayIdx(P.D);
+  return (
+    '<div class="seg dt" role="tablist">' +
+    DN.slice(0, P.D)
+      .map(function (n, i) {
+        return (
+          '<button type="button" data-dsel="' +
+          i +
+          '" aria-selected="' +
+          (i === c) +
+          '">' +
+          n +
+          "</button>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function blk(a, b, S, hr, cl, n, t, id, rw) {
+  return (
+    '<div class="b ' +
+    cl +
+    '" style="' +
+    (rw
+      ? "left:" + ((a - S) / 60) * hr + "px;width:" + Math.max(24, ((b - a) / 60) * hr - 2) + "px"
+      : "top:" +
+        ((a - S) / 60) * hr +
+        "px;height:" +
+        Math.max(18, ((b - a) / 60) * hr - 2) +
+        "px") +
+    '"' +
+    (id
+      ? ' data-id="' + id + '" role="button" tabindex="0" aria-label="Edit ' + esc(n) + '"'
+      : "") +
+    "><b>" +
+    esc(n || "") +
+    "</b>" +
+    (t ? "<span>" + t + "</span>" : "") +
+    "</div>"
+  );
+}
+function list(p, s) {
+  var h = '<div class="lst">';
+  for (var d = 0; d < p.D; d++) {
+    var it = p.out.filter(function (q) {
+        return q.d === d;
+      }),
+      cm = s.com.filter(function (c) {
+        return daysOf(c.d).indexOf(d) >= 0;
+      });
+    h += "<h4>" + DL[d] + (d === TD ? " (today)" : "") + "</h4>";
+    if (!it.length && !cm.length) {
+      h += '<div class="free">Free day</div>';
+      continue;
+    }
+    var all = it
+      .map(function (q) {
+        return {
+          s: q.s,
+          e: q.e,
+          n: q.n + (q.note ? ": " + q.note : ""),
+          c: "k" + cc(q) + (q.done ? " done" : ""),
+          id: q.id,
+          dn: q.done,
+        };
+      })
+      .concat(
+        cm.map(function (c) {
+          return { s: m(c.s), e: m(c.e), n: c.t, c: "" };
+        }),
+      )
+      .sort(function (a, b) {
+        return a.s - b.s;
+      });
+    h +=
+      "<ul>" +
+      all
+        .map(function (q) {
+          return (
+            '<li class="' +
+            q.c +
+            '"' +
+            (q.id ? ' data-id="' + q.id + '"' : "") +
+            ">" +
+            "<time>" +
+            ft(q.s) +
+            "–" +
+            ft(q.e) +
+            "</time><span>" +
+            esc(q.n) +
+            "</span></li>"
+          );
+        })
+        .join("") +
+      "</ul>";
+  }
+  return h + "</div>";
+}
+var scrHr = 0;
+function draw() {
+  draw0();
+}
+function draw0() {
+  applyCss();
+  var D = st.wkend ? 7 : 5,
+    box = $("tt");
+  P = st.gen
+    ? {
+        out: st.sess.filter(function (q) {
+          return q.d < D;
+        }),
+        left: st.left,
+        D: D,
+      }
+    : null;
+  document.querySelectorAll("[data-v]").forEach(function (b) {
+    b.setAttribute("aria-pressed", b.dataset.v === st.view);
+  });
+  document.querySelectorAll("[data-t]").forEach(function (b) {
+    b.setAttribute("aria-pressed", b.dataset.t === st.tt);
+  });
+  if (!P) {
+    $("stats").innerHTML = "";
+    box.innerHTML = '<div class="empty">Add your subjects, then press Generate timetable.</div>';
+    $("sum").textContent = "";
+    $("warn").innerHTML = "";
+    return;
+  }
+  var mins = P.out.reduce(function (a, q) {
+    return a + q.e - q.s;
+  }, 0);
+  $("stats").innerHTML = statsHtml();
+  $("sum").textContent =
+    P.out.length + " sessions, " + hh(mins) + " of study across " + P.D + " days.";
+  $("warn").innerHTML =
+    everyWarn() +
+    (P.left > 0
+      ? '<div class="warn">' +
+        Math.floor(P.left / 60) +
+        " h " +
+        (P.left % 60) +
+        " min could not be placed. Widen your hours, shorten sessions, raise the daily limit or include weekends.</div>"
+      : "");
+  box.innerHTML =
+    (st.view === "day" ? dtabs() : "") +
+    '<div class="tt" ' +
+    ttA() +
+    ">" +
+    hdrH() +
+    '<div class="scroll">' +
+    (st.view === "list" ? list(P, st) : grid(P, st, scrHr || st.hr, false)) +
+    "</div>" +
+    ftrH() +
+    "</div>";
+  if (st.ctab === "exp" && $("expvw") && $("cust").open) expPrev();
+}
+function everyWarn() {
+  if (!st.every) return "";
+  var n = 0;
+  for (var d = 0; d < P.D; d++)
+    if (
+      !P.out.some(function (q) {
+        return q.d === d;
+      })
+    )
+      n++;
+  return n
+    ? '<div class="warn">' +
+        n +
+        " day" +
+        (n > 1 ? "s have" : " has") +
+        " no session. Add hours, shorten sessions or raise the daily limit.</div>"
+    : "";
+}
+var HIST = [];
+function snap() {
+  HIST.push(JSON.stringify(st.sess));
+  if (HIST.length > 30) HIST.shift();
+}
+function run() {
+  snap();
+  var r = plan(
+    st,
+    st.seed,
+    st.sess.filter(function (q) {
+      return q.pin;
+    }),
+  );
+  st.sess = r.out;
+  st.left = r.left;
+  st.gen = true;
+  save();
+  draw();
+}
+</script>
+<script>
+/**
+ * Planning form: subjects, commitments, tabs, generate and reset.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* form */
+function subs() {
+  fillL(
+    "subs",
+    st.subs
+      .map(function (x, i) {
+        return (
+          '<div class="row subj"><input aria-label="Subject name" data-s="' +
+          i +
+          '" data-f="n" value="' +
+          esc(x.n) +
+          '" placeholder="Subject"><span class="mv"><button type="button" data-up="' +
+          i +
+          '" aria-label="Move up"' +
+          (i ? "" : " disabled") +
+          '>↑</button><button type="button" data-dn="' +
+          i +
+          '" aria-label="Move down"' +
+          (i < st.subs.length - 1 ? "" : " disabled") +
+          '>↓</button></span><input aria-label="Hours per week" type="number" min="0" max="40" step="0.5" data-s="' +
+          i +
+          '" data-f="h" value="' +
+          x.h +
+          '"><select aria-label="Hours unit" data-s="' +
+          i +
+          '" data-f="u"><option value="w"' +
+          (x.u === "d" ? "" : " selected") +
+          '>Week</option><option value="d"' +
+          (x.u === "d" ? " selected" : "") +
+          '>Day</option></select><select aria-label="Priority" data-s="' +
+          i +
+          '" data-f="p">' +
+          [
+            [3, "High"],
+            [2, "Mid"],
+            [1, "Low"],
+          ]
+            .map(function (o) {
+              return (
+                '<option value="' +
+                o[0] +
+                '"' +
+                (x.p == o[0] ? " selected" : "") +
+                ">" +
+                o[1] +
+                "</option>"
+              );
+            })
+            .join("") +
+          '</select><button class="x" type="button" data-rs="' +
+          i +
+          '" aria-label="Remove subject">×</button></div>'
+        );
+      })
+      .join(""),
+  );
+}
+function coms() {
+  fillL(
+    "coms",
+    st.com
+      .map(function (c, i) {
+        if (c.auto)
+          return (
+            '<div class="row com auto"><span class="cn">' +
+            esc(c.t) +
+            '</span><button class="x" type="button" data-rc="' +
+            i +
+            '" aria-label="Remove">×</button><span class="ca">Time is set automatically. <button type="button" class="lnk" data-man="' +
+            i +
+            '">Set it yourself</button></span></div>'
+          );
+        return (
+          '<div class="row com"><input aria-label="Commitment name" data-c="' +
+          i +
+          '" data-f="t" value="' +
+          esc(c.t) +
+          '" placeholder="Name"><button class="x" type="button" data-rc="' +
+          i +
+          '" aria-label="Remove commitment">×</button><div class="sub"><select aria-label="Days" data-c="' +
+          i +
+          '" data-f="d">' +
+          [
+            ["wk", "Weekdays"],
+            ["all", "Every day"],
+            ["we", "Weekend"],
+            [0, "Monday"],
+            [1, "Tuesday"],
+            [2, "Wednesday"],
+            [3, "Thursday"],
+            [4, "Friday"],
+            [5, "Saturday"],
+            [6, "Sunday"],
+          ]
+            .map(function (o) {
+              return (
+                '<option value="' +
+                o[0] +
+                '"' +
+                (String(c.d) === String(o[0]) ? " selected" : "") +
+                ">" +
+                o[1] +
+                "</option>"
+              );
+            })
+            .join("") +
+          '</select><input aria-label="Starts" type="time" data-c="' +
+          i +
+          '" data-f="s" value="' +
+          c.s +
+          '"><input aria-label="Ends" type="time" data-c="' +
+          i +
+          '" data-f="e" value="' +
+          c.e +
+          '"></div></div>'
+        );
+      })
+      .join(""),
+  );
+}
+function fillL(k, h) {
+  document.querySelectorAll("[data-list=" + k + "]").forEach(function (el) {
+    el.innerHTML = h;
+  });
+}
+function fill() {
+  cust();
+  ptab(st.ptab);
+  $("every").checked = !!st.every;
+  $("ttl").value = st.title || "";
+  $("cap").value = st.cap;
+  $("h24").value = st.h24;
+  $("from").value = st.from;
+  $("to").value = st.to;
+  $("wkend").checked = st.wkend;
+  $("pref").value = st.pref;
+  $("len").value = st.len;
+  $("brk").value = st.brk;
+  $("seq").value = st.seq;
+  $("tgv").value = st.tgt.v || "";
+  $("tgu").value = st.tgt.u;
+  $("tgc2").textContent = tgText();
+  subs();
+  coms();
+}
+var onIn = function (e) {
+  var t = e.target;
+  if (t.dataset.s !== undefined) {
+    var x = st.subs[+t.dataset.s],
+      k = t.dataset.f;
+    x[k] = k === "n" || k === "u" ? t.value : +t.value;
+  } else if (t.dataset.c !== undefined) {
+    st.com[+t.dataset.c][t.dataset.f] = t.value;
+  } else if (t.dataset.k) {
+    setK(
+      t.dataset.k,
+      t.type === "checkbox"
+        ? t.checked
+        : t.type === "number"
+          ? +t.value
+          : t.tagName === "SELECT" && t.value !== "" && !isNaN(+t.value)
+            ? +t.value
+            : t.value,
+    );
+    var tc = $("tgc");
+    if (tc) tc.textContent = tgText();
+    var t2 = $("tgc2");
+    if (t2) t2.textContent = tgText();
+  } else if (t.id) {
+    st[t.id] =
+      t.type === "checkbox"
+        ? t.checked
+        : t.type === "time"
+          ? t.value
+          : t.tagName === "SELECT"
+            ? isNaN(+t.value)
+              ? t.value
+              : +t.value
+            : t.value;
+  }
+  save();
+  if (t.id === "h24" || t.id === "wkend") draw();
+};
+$("f").addEventListener("input", onIn);
+$("wiz").addEventListener("input", onIn);
+var onCk = function (e) {
+  var t = e.target;
+  var mvI =
+    t.dataset.up !== undefined ? +t.dataset.up : t.dataset.dn !== undefined ? +t.dataset.dn : -1;
+  if (mvI >= 0) {
+    var j = t.dataset.up !== undefined ? mvI - 1 : mvI + 1;
+    if (j >= 0 && j < st.subs.length) {
+      var tmp = st.subs[mvI];
+      st.subs[mvI] = st.subs[j];
+      st.subs[j] = tmp;
+      st.seq = "order";
+      var sq = $("seq");
+      if (sq) sq.value = "order";
+      subs();
+      save();
+      if (st.gen && st.sess.length) run();
+    }
+    return;
+  }
+  if (t.dataset.man !== undefined) {
+    delete st.com[+t.dataset.man].auto;
+    coms();
+    save();
+    return;
+  }
+  if (t.dataset.rs !== undefined) {
+    st.subs.splice(+t.dataset.rs, 1);
+    subs();
+    save();
+  }
+  if (t.dataset.rc !== undefined) {
+    st.com.splice(+t.dataset.rc, 1);
+    coms();
+    save();
+  }
+};
+$("f").addEventListener("click", onCk);
+$("addS").onclick = function () {
+  st.subs.push({ n: "", h: 2, p: 2 });
+  subs();
+  save();
+  var i = document.querySelectorAll("[data-f=n]");
+  i[i.length - 1].focus();
+};
+$("addC").onclick = function () {
+  st.com.push({ t: "", d: "wk", s: "09:00", e: "10:00" });
+  coms();
+  save();
+};
+$("gen").onclick = function () {
+  run();
+  $("tt").scrollIntoView({ block: "start" });
+};
+$("blank").onclick = function () {
+  snap();
+  st.sess = [];
+  st.left = 0;
+  st.gen = true;
+  save();
+  draw();
+};
+$("again").onclick = function () {
+  st.seed = (st.seed + 1) % 7;
+  run();
+};
+$("copy").onclick = function () {
+  if (!P) run();
+  var csv =
+      "day,start,end,subject\n" +
+      P.out
+        .map(function (q) {
+          return [DL[q.d], f(q.s), f(q.e), '"' + q.n.replace(/"/g, '""') + '"'].join(",");
+        })
+        .join("\n"),
+    ta = $("csv");
+  ta.value = csv;
+  ta.hidden = true;
+  var ok = function () {
+      $("copy").textContent = "Copied";
+      setTimeout(function () {
+        $("copy").textContent = "Copy as CSV";
+      }, 1600);
+    },
+    bad = function () {
+      ta.hidden = false;
+      ta.select();
+      $("copy").textContent = "Select and copy below";
+    };
+  try {
+    navigator.clipboard.writeText(csv).then(ok, bad);
+  } catch (e) {
+    bad();
+  }
+};
+document.querySelectorAll("[data-v]").forEach(function (b) {
+  b.onclick = function () {
+    st.view = b.dataset.v;
+    save();
+    draw();
+  };
+});
+if (window.matchMedia("(max-width:700px)").matches && !sv) st.view = "day";
+</script>
+<script>
+/**
+ * Session dialog: add, edit, move, repeat, delete, undo, click-to-add.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* editing */
+var cur = 0;
+function opts(sel, arr, v) {
+  sel.innerHTML = arr
+    .map(function (o) {
+      return (
+        '<option value="' +
+        o[0] +
+        '"' +
+        (String(o[0]) === String(v) ? " selected" : "") +
+        ">" +
+        esc(o[1]) +
+        "</option>"
+      );
+    })
+    .join("");
+}
+function openD(id, pre) {
+  var q = id
+      ? st.sess.find(function (x) {
+          return x.id == id;
+        })
+      : null,
+    D = st.wkend ? 7 : 5;
+  cur = q ? q.id : 0;
+  pre = pre || {};
+  $("dh").textContent = q ? "Edit session" : "Add session";
+  $("dsl").innerHTML = st.subs
+    .filter(function (x) {
+      return x.n.trim();
+    })
+    .map(function (x) {
+      return '<option value="' + esc(x.n) + '">';
+    })
+    .join("");
+  $("ds").value = q ? q.n : $("dsl").firstChild ? $("dsl").firstChild.value : "";
+  $("dcol").value = q && q.col != null ? q.col : "";
+  opts(
+    $("dd"),
+    DL.slice(0, D).map(function (n, i) {
+      return [i, n];
+    }),
+    q ? q.d : pre.d != null ? pre.d : Math.min(TD, D - 1),
+  );
+  var s0 = q ? q.s : pre.s != null ? pre.s : m(st.from);
+  $("dst").value = f(s0);
+  $("den").value = f(q ? q.e : s0 + +st.len);
+  $("ddel").hidden = !q;
+  $("derr").textContent = "";
+  $("dnote").value = (q && q.note) || "";
+  $("rp").innerHTML = DL.slice(0, D)
+    .map(function (n, i) {
+      return (
+        '<button type="button" class="chip" data-d="' +
+        i +
+        '" aria-pressed="false">' +
+        DN[i] +
+        "</button>"
+      );
+    })
+    .join("");
+  $("ov").hidden = false;
+  $("ds").focus();
+}
+$("rp").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+};
+$("undo").onclick = function () {
+  var h = HIST.pop();
+  if (h) {
+    st.sess = JSON.parse(h);
+    save();
+    draw();
+  }
+};
+$("dsv").onclick = function () {
+  var d = +$("dd").value,
+    s = m($("dst").value),
+    e = m($("den").value),
+    n = $("ds").value.trim() || "Study",
+    i = st.subs.findIndex(function (x) {
+      return x.n === n;
+    });
+  if (i < 0)
+    i =
+      n.split("").reduce(function (a, c) {
+        return a + c.charCodeAt(0);
+      }, 0) % 6;
+  if (!(e > s)) {
+    $("derr").textContent = "The end time must be after the start time.";
+    return;
+  }
+  var hit = st.sess.find(function (q) {
+    return q.id !== cur && q.d === d && s < q.e && e > q.s;
+  });
+  var hc = st.com.find(function (c) {
+    return daysOf(c.d).indexOf(d) >= 0 && s < m(c.e) && e > m(c.s);
+  });
+  if (hit || hc) {
+    $("derr").textContent =
+      "Overlaps with " +
+      (hit
+        ? hit.n + " (" + f(hit.s) + "–" + f(hit.e) + ")"
+        : hc.t + " (" + hc.s + "–" + hc.e + ")") +
+      ".";
+    return;
+  }
+  snap();
+  var o = cur
+    ? st.sess.find(function (q) {
+        return q.id === cur;
+      })
+    : null;
+  if (!o) {
+    o = { id: uid() };
+    st.sess.push(o);
+  }
+  Object.assign(o, { d: d, s: s, e: e, i: i, n: n, pin: true });
+  if ($("dcol").value === "") delete o.col;
+  else o.col = +$("dcol").value;
+  o.note = $("dnote").value.trim();
+  if (!o.note) delete o.note;
+  var skipped = 0;
+  $("rp")
+    .querySelectorAll("[aria-pressed=true]")
+    .forEach(function (b) {
+      var d2 = +b.dataset.d;
+      if (d2 === d) return;
+      if (
+        st.sess.some(function (q) {
+          return q.d === d2 && s < q.e && e > q.s;
+        }) ||
+        st.com.some(function (c) {
+          return daysOf(c.d).indexOf(d2) >= 0 && s < m(c.e) && e > m(c.s);
+        })
+      ) {
+        skipped++;
+        return;
+      }
+      st.sess.push(Object.assign({}, o, { id: uid(), d: d2 }));
+    });
+  st.sess.sort(function (a, b) {
+    return a.d - b.d || a.s - b.s;
+  });
+  st.gen = true;
+  save();
+  draw();
+  if (skipped) {
+    $("derr").textContent =
+      "Added. Skipped " + skipped + " day" + (skipped > 1 ? "s" : "") + " that overlap something.";
+    return;
+  }
+  $("ov").hidden = true;
+};
+$("ddel").onclick = function () {
+  snap();
+  st.sess = st.sess.filter(function (q) {
+    return q.id !== cur;
+  });
+  save();
+  draw();
+  $("ov").hidden = true;
+};
+$("dcan").onclick = function () {
+  $("ov").hidden = true;
+};
+$("ov").onclick = function (e) {
+  if (e.target === this) this.hidden = true;
+};
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") {
+    $("ov").hidden = true;
+    $("ov2").hidden = true;
+  }
+});
+$("addSess").onclick = function () {
+  openD(0);
+};
+var ttClick = function (e) {
+  var dt = e.target.closest("[data-dsel]");
+  if (dt) {
+    st.dsel = +dt.dataset.dsel;
+    save();
+    draw();
+    return;
+  }
+  var b = e.target.closest("[data-id]");
+  if (b) {
+    openD(+b.dataset.id);
+    return;
+  }
+  var gc = e.target.closest(".gc[data-d],.grc[data-d]");
+  if (gc && !e.target.closest(".b")) {
+    var r = gc.getBoundingClientRect(),
+      t = gc.classList.contains("grc")
+        ? winS + Math.floor(((e.clientX - r.left) / lastPw) * 4) * 15
+        : winS + Math.floor(((e.clientY - r.top) / (scrHr || st.hr)) * 4) * 15;
+    openD(0, { d: +gc.dataset.d, s: Math.max(0, Math.min(t, winE - 15)) });
+  }
+};
+$("tt").addEventListener("click", ttClick);
+$("tt").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.key === " ") {
+    var b = e.target.closest(".b[data-id]");
+    if (b) {
+      e.preventDefault();
+      openD(+b.dataset.id);
+    }
+  }
+});
+var rt = 0;
+$("reset").onclick = function () {
+  if (!rt) {
+    this.textContent = "Click again to erase everything";
+    rt = setTimeout(function () {
+      rt = 0;
+      $("reset").textContent = "Start over";
+    }, 3000);
+    return;
+  }
+  clearTimeout(rt);
+  rt = 0;
+  this.textContent = "Start over";
+  st = JSON.parse(JSON.stringify(DEF));
+  try {
+    localStorage.removeItem("tts-v1");
+  } catch (e) {}
+  fill();
+  draw();
+};
+</script>
+<script>
+/**
+ * CSV and calendar (.ics) export, copy to clipboard, download helper.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* exports */
+var DLd = null;
+function csvText() {
+  return (
+    "day,start,end,subject,done\n" +
+    P.out
+      .map(function (q) {
+        return [
+          DL[q.d],
+          f(q.s),
+          f(q.e),
+          '"' + q.n.replace(/"/g, '""') + '"',
+          q.done ? "yes" : "no",
+        ].join(",");
+      })
+      .join("\n")
+  );
+}
+function icsText() {
+  var pad = function (n) {
+      return ("0" + n).slice(-2);
+    },
+    stamp = function (dt, mn) {
+      return (
+        dt.getFullYear() +
+        pad(dt.getMonth() + 1) +
+        pad(dt.getDate()) +
+        "T" +
+        pad(Math.floor(mn / 60)) +
+        pad(mn % 60) +
+        "00"
+      );
+    },
+    BY = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"],
+    now = new Date(),
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Timetable Studio//EN", "CALSCALE:GREGORIAN"];
+  P.out.forEach(function (q) {
+    var dt = new Date();
+    dt.setDate(dt.getDate() + ((q.d - TD + 7) % 7));
+    L.push(
+      "BEGIN:VEVENT",
+      "UID:" + q.id + "-" + q.d + "@timetable-studio",
+      "DTSTAMP:" + stamp(now, now.getHours() * 60 + now.getMinutes()),
+      "DTSTART:" + stamp(dt, q.s),
+      "DTEND:" + stamp(dt, q.e),
+      "RRULE:FREQ=WEEKLY;BYDAY=" + BY[q.d],
+      "SUMMARY:Study: " + q.n.replace(/([,;\\])/g, "\\$1"),
+      "END:VEVENT",
+    );
+  });
+  L.push("END:VCALENDAR");
+  return L.join("\r\n");
+}
+function dl(name, text, type) {
+  if (!DLd) return;
+  DLd.save({
+    filename: name,
+    data: text instanceof Blob ? text : new Blob([text], { type: type }),
+  }).catch(function (err) {
+    if (err && err.code !== "declined") {
+      $("csv").value = text;
+      $("csv").hidden = false;
+    }
+  });
+}
+$("ics").onclick = function () {
+  dl("study-timetable.ics", icsText(), "text/calendar");
+};
+$("ttl").oninput = function () {
+  st.title = this.value;
+  save();
+  draw();
+};
+$("csvd").onclick = function () {
+  dl("study-timetable.csv", csvText(), "text/csv");
+};
+if (!window.claude) {
+  DLd = {
+    save: function (o) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(o.data);
+      a.download = o.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return Promise.resolve();
+    },
+  };
+  $("ics").hidden = false;
+  $("csvd").hidden = false;
+  $("svgd").hidden = false;
+  $("pngd").hidden = false;
+  $("pdfd").hidden = false;
+  $("jpgd").hidden = false;
+  $("bakd").hidden = false;
+  $("eh").hidden = false;
+}
+if (window.claude && window.claude.use) {
+  window.claude.use("downloads").then(
+    function (d) {
+      if (d) {
+        DLd = d;
+        $("ics").hidden = false;
+        $("csvd").hidden = false;
+        $("svgd").hidden = false;
+        $("pngd").hidden = false;
+        $("pdfd").hidden = false;
+        $("jpgd").hidden = false;
+        $("bakd").hidden = false;
+        $("eh").hidden = false;
+      }
+    },
+    function () {},
+  );
+}
+</script>
+<script>
+/**
+ * Guided mode: the question-by-question wizard and mode switch.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* guided mode */
+var wz = 0,
+  GOALS = [
+    ["EXAMS", "Prepare for exams"],
+    ["DAILY", "Build a daily study habit"],
+    ["SKILL", "Learn something new, like a language or a skill"],
+    ["SCHOOL", "Balance school and study"],
+    ["CATCH", "Catch up on a backlog"],
+  ];
+function chips(k, o) {
+  return o
+    .map(function (x) {
+      return (
+        '<button type="button" class="chip" data-k="' +
+        k +
+        '" data-v="' +
+        x[0] +
+        '" aria-pressed="' +
+        (String(getK(k)) === String(x[0])) +
+        '">' +
+        x[1] +
+        "</button>"
+      );
+    })
+    .join("");
+}
+var STEPS = [
+  [
+    "What are you working towards?",
+    function () {
+      return (
+        '<div class="stack">' +
+        GOALS.map(function (g) {
+          return '<button type="button" class="opt" data-goal="' + g[0] + '">' + g[1] + "</button>";
+        }).join("") +
+        '</div><p class="hint" style="margin-top:10px">This sets sensible defaults. You can change every one of them in the next questions.</p>'
+      );
+    },
+  ],
+  [
+    "How much do you want to study?",
+    function () {
+      return (
+        '<div class="bar">' +
+        chips("tgt.u", [
+          ["w", "Per week"],
+          ["d", "Per day"],
+        ]) +
+        '</div><label class="rw" style="background:var(--bg);border-radius:14px;margin-top:10px"><span>Hours</span><input type="number" data-k="tgt.v" min="0" max="80" step="0.5" value="' +
+        (st.tgt.v || "") +
+        '" placeholder="0"></label><p class="hint" id="tgc" style="margin:8px 4px">' +
+        tgText() +
+        '</p><p class="hint" style="margin:0 4px">Set one and the other is worked out for you. Leave it empty to give hours per subject instead.</p>'
+      );
+    },
+  ],
+  [
+    "Which subjects, and how many hours for each?",
+    function () {
+      return (
+        '<p class="hint">Name, hours, weekly or daily, priority. Use the arrows to set the order.</p><div class="bar" style="margin-bottom:8px">' +
+        chips("seq", [
+          ["priority", "Sequence by priority"],
+          ["order", "Sequence by my order"],
+        ]) +
+        '</div><div data-list="subs"></div><button type="button" class="btn sm" data-act="addS">Add subject</button>' +
+        (st.tgt.v
+          ? ' <button type="button" class="btn sm" data-act="split">Split my target by priority</button>'
+          : "")
+      );
+    },
+  ],
+  [
+    "When can you study, and on which days?",
+    function () {
+      return (
+        '<div class="two"><label>From<input type="time" data-k="from" value="' +
+        st.from +
+        '"></label><label>Until<input type="time" data-k="to" value="' +
+        st.to +
+        '"></label></div><label class="rw" style="background:var(--bg);border-radius:14px;margin-top:10px"><span>Include weekends</span><input type="checkbox" data-k="wkend"' +
+        (st.wkend ? " checked" : "") +
+        "></label>"
+      );
+    },
+  ],
+  [
+    "When do you focus best?",
+    function () {
+      return (
+        '<div class="bar">' +
+        chips("pref", [
+          ["morning", "Morning"],
+          ["afternoon", "Afternoon"],
+          ["evening", "Evening"],
+          ["any", "No preference"],
+        ]) +
+        "</div>"
+      );
+    },
+  ],
+  [
+    "What is already fixed in your week?",
+    function () {
+      return (
+        '<p class="hint">Classes, work, training, meals. Nothing is placed over them.</p><label class="rw" style="background:var(--bg);border-radius:14px;margin-bottom:10px"><span>Add a break or routine</span><select class="qa">' +
+        presetOpts() +
+        '</select></label><div data-list="coms"></div><button type="button" class="btn sm" data-act="addC">Add commitment</button>'
+      );
+    },
+  ],
+  [
+    "How long can you focus at a stretch?",
+    function () {
+      return (
+        '<p class="hint">Session length</p><div class="bar">' +
+        chips("len", [
+          [30, "30 min"],
+          [45, "45 min"],
+          [60, "1 hour"],
+          [90, "90 min"],
+          [120, "2 hours"],
+        ]) +
+        '</div><p class="hint">Gap between sessions</p><div class="bar">' +
+        chips("brk", [
+          [0, "None"],
+          [10, "10 min"],
+          [15, "15 min"],
+          [30, "30 min"],
+        ]) +
+        "</div>"
+      );
+    },
+  ],
+  [
+    "Should every day have some study?",
+    function () {
+      return (
+        '<div class="bar">' +
+        chips("every", [
+          ["true", "Yes, every day"],
+          ["false", "Only where it fits"],
+        ]) +
+        '</div><p class="hint">Most you want to study in one day</p><div class="bar">' +
+        chips("cap", [
+          [2, "2 h"],
+          [3, "3 h"],
+          [4, "4 h"],
+          [6, "6 h"],
+          [8, "8 h"],
+        ]) +
+        "</div>"
+      );
+    },
+  ],
+  [
+    "Ready to build",
+    function () {
+      var h = st.subs.reduce(function (a, x) {
+        return a + ((x.u === "d" ? x.h * (st.wkend ? 7 : 5) : +x.h) || 0);
+      }, 0);
+      return (
+        "<p>" +
+        st.subs.filter(function (x) {
+          return x.n.trim();
+        }).length +
+        " subjects, " +
+        h +
+        " hours a week, " +
+        (st.wkend ? "seven days" : "weekdays") +
+        ", " +
+        (st.every ? "every day covered" : "placed where they fit") +
+        ", " +
+        st.len +
+        '-minute sessions.</p><button type="button" class="btn pri" data-act="build" style="width:100%">Build my timetable</button><p class="hint" style="margin-top:10px">After this you can click any session to adjust it.</p>'
+      );
+    },
+  ],
+];
+function wizR() {
+  var T = STEPS[wz];
+  $("wiz").innerHTML =
+    '<p class="hint" style="margin:0 0 6px">Question ' +
+    (wz + 1) +
+    " of " +
+    STEPS.length +
+    '</p><div class="prg"><i style="width:' +
+    ((wz + 1) / STEPS.length) * 100 +
+    '%"></i></div><h3>' +
+    T[0] +
+    "</h3>" +
+    T[1]() +
+    '<div class="dact" style="margin-top:18px"><button type="button" class="btn sm" data-act="back"' +
+    (wz ? "" : " disabled") +
+    '>Back</button><span class="sp"></span>' +
+    (wz < STEPS.length - 1
+      ? '<button type="button" class="btn sm pri" data-act="next">Next</button>'
+      : "") +
+    "</div>";
+  subs();
+  coms();
+}
+$("wiz").addEventListener("click", function (e) {
+  var t = e.target.closest("button");
+  if (!t) {
+    return;
+  }
+  if (t.dataset.goal) {
+    var o = Object.assign({}, PRE[t.dataset.goal]);
+    delete o.label;
+    Object.assign(st, o);
+    save();
+    fill();
+    wz = 1;
+    wizR();
+    return;
+  }
+  if (t.dataset.k) {
+    var v = t.dataset.v;
+    setK(t.dataset.k, v === "true" ? true : v === "false" ? false : isNaN(+v) ? v : +v);
+    save();
+    fill();
+    wizR();
+    return;
+  }
+  var a = t.dataset.act;
+  if (a === "next") {
+    wz = Math.min(wz + 1, STEPS.length - 1);
+    wizR();
+  }
+  if (a === "back") {
+    wz = Math.max(0, wz - 1);
+    wizR();
+  }
+  if (a === "split") {
+    splitTarget();
+    wizR();
+  }
+  if (a === "addS") {
+    st.subs.push({ n: "", h: 2, p: 2 });
+    subs();
+    save();
+  }
+  if (a === "addC") {
+    st.com.push({ t: "", d: "wk", s: "09:00", e: "10:00" });
+    coms();
+    save();
+  }
+  if (a === "build") {
+    run();
+    $("tt").scrollIntoView({ block: "start" });
+  }
+  onCk(e);
+});
+function setMode(x) {
+  st.mode = x;
+  save();
+  $("wiz").hidden = x !== "guide";
+  $("f").hidden = x !== "self";
+  $("selfhint").hidden = x !== "self";
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.setAttribute("aria-selected", b.dataset.mode === x);
+  });
+  if (x === "guide") wizR();
+}
+document.querySelectorAll("[data-mode]").forEach(function (b) {
+  b.onclick = function () {
+    setMode(b.dataset.mode);
+  };
+});
+</script>
+<script>
+/**
+ * Study targets, stats, and the HTML header/footer template (sanitised).
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* targets, stats, templates */
+function r1(n) {
+  return Math.round(n * 10) / 10;
+}
+function tgText() {
+  var D = st.wkend ? 7 : 5,
+    v = +st.tgt.v;
+  if (!v) return "No target set.";
+  return st.tgt.u === "d"
+    ? v + " h per day = " + r1(v * D) + " h per week"
+    : v + " h per week = " + r1(v / D) + " h per day";
+}
+function tgtWeek() {
+  var v = +st.tgt.v;
+  return v ? (st.tgt.u === "d" ? v * (st.wkend ? 7 : 5) : v) : 0;
+}
+function splitTarget() {
+  var wk = tgtWeek(),
+    sb = st.subs.filter(function (x) {
+      return x.n.trim();
+    });
+  if (!wk || !sb.length) return;
+  var tw = sb.reduce(function (a, x) {
+    return a + (+x.p || 2);
+  }, 0);
+  sb.forEach(function (x) {
+    x.h = Math.max(0.5, Math.round(((wk * (+x.p || 2)) / tw) * 2) / 2);
+    x.u = "w";
+  });
+  save();
+  subs();
+}
+$("split").onclick = splitTarget;
+function statsHtml() {
+  var D = P.D,
+    per = [],
+    tot = 0,
+    i;
+  for (i = 0; i < D; i++) {
+    var mm = P.out
+      .filter(function (q) {
+        return q.d === i;
+      })
+      .reduce(function (a, q) {
+        return a + q.e - q.s;
+      }, 0);
+    per.push(mm);
+    tot += mm;
+  }
+  var tw = tgtWeek(),
+    td = tw / D,
+    mx = Math.max.apply(0, per.concat([60, td * 60]));
+  var h =
+    '<div class="stats"><div class="sn"><b>' +
+    hh(tot) +
+    "</b><span>planned this week</span></div>" +
+    (tw
+      ? '<div class="sn"><b>' +
+        hh(tw * 60) +
+        "</b><span>weekly target, " +
+        Math.round((tot / 60 / tw) * 100) +
+        '% reached</span></div><div class="sn"><b>' +
+        hh(td * 60) +
+        "</b><span>daily target</span></div>"
+      : '<div class="sn"><b>' + hh(tot / D) + "</b><span>per day on average</span></div>") +
+    "</div>";
+  return h;
+}
+function cleanHtml(h) {
+  var d = new DOMParser().parseFromString(h, "text/html");
+  d.querySelectorAll("script,iframe,object,embed,link,meta,style,base,form").forEach(function (n) {
+    n.remove();
+  });
+  d.querySelectorAll("*").forEach(function (el) {
+    [].slice.call(el.attributes).forEach(function (a) {
+      var n = a.name.toLowerCase(),
+        v = a.value.trim().toLowerCase();
+      if (
+        n.indexOf("on") === 0 ||
+        ((n === "href" || n === "src" || n === "action") && /^(javascript|data):/.test(v))
+      )
+        el.removeAttribute(a.name);
+    });
+  });
+  return d.body.innerHTML;
+}
+function tpl(h) {
+  var tot = P.out.reduce(function (a, q) {
+      return a + q.e - q.s;
+    }, 0),
+    D = P.D,
+    tw = tgtWeek(),
+    T = {
+      title: esc(st.title || ""),
+      hours: hh(tot),
+      sessions: P.out.length,
+      days: D,
+      perday: hh(tot / D),
+      target: tw ? hh(tw * 60) : "none set",
+      today: new Date().toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      }),
+    };
+  return cleanHtml(
+    h.replace(/\{\{(\w+)\}\}/g, function (_, k) {
+      return T[k] != null ? T[k] : "";
+    }),
+  );
+}
+function hdrH() {
+  return st.tt === "custom" && st.hhtml.trim()
+    ? '<div class="th">' + tpl(st.hhtml) + "</div>"
+    : st.title
+      ? '<h3 class="ttl">' + esc(st.title) + "</h3>"
+      : "";
+}
+function ftrH() {
+  return st.tt === "custom" && st.fhtml.trim() ? '<div class="tf">' + tpl(st.fhtml) + "</div>" : "";
+}
+</script>
+<script>
+/**
+ * Break and routine presets with automatic time placement.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* breaks and routines (preset picks) */
+var BRK = [
+  ["Breakfast", "07:30", "08:00", "all"],
+  ["Lunch", "12:30", "13:15", "all"],
+  ["Dinner", "19:00", "19:45", "all"],
+  ["Gym", "18:00", "19:00", "wk"],
+  ["Morning walk", "07:00", "07:30", "all"],
+  ["Commute", "08:00", "08:45", "wk"],
+  ["Nap", "14:00", "14:30", "all"],
+  ["Family time", "20:00", "21:00", "all"],
+  ["Prayer", "13:00", "13:20", "all"],
+  ["Meditation", "06:30", "06:50", "all"],
+];
+function presetOpts() {
+  return (
+    '<option value="">Choose…</option>' +
+    BRK.map(function (b, i) {
+      return '<option value="' + i + '">' + b[0] + "</option>";
+    }).join("")
+  );
+}
+function addPreset(i) {
+  var b = BRK[i],
+    dur = m(b[2]) - m(b[1]),
+    ds = daysOf(b[3]),
+    s0 = m(b[1]),
+    t = s0,
+    k,
+    hit = function (x) {
+      return ds.some(function (d) {
+        return st.com.some(function (c) {
+          return daysOf(c.d).indexOf(d) >= 0 && x < m(c.e) && x + dur > m(c.s);
+        });
+      });
+    };
+  for (k = 0; k < 64 && hit(t) && t + dur <= 1380; k++) t += 15;
+  if (hit(t) || t + dur > 1380) t = s0;
+  st.com.push({ t: b[0], d: b[3], s: f(t), e: f(t + dur), auto: 1 });
+}
+$("qadd").innerHTML = presetOpts();
+$("wiz").addEventListener("change", function (e) {
+  var t = e.target;
+  if (t.classList.contains("qa") && t.value !== "") {
+    addPreset(+t.value);
+    t.value = "";
+    coms();
+    save();
+    draw();
+  }
+});
+$("qadd").onchange = function () {
+  if (this.value === "") return;
+  addPreset(+this.value);
+  this.value = "";
+  coms();
+  save();
+  draw();
+};
+function ptab(x) {
+  st.ptab = x;
+  document.querySelectorAll("#f .pane").forEach(function (q) {
+    q.hidden = q.dataset.pt !== x;
+  });
+  document.querySelectorAll("#ptabs button").forEach(function (b) {
+    b.setAttribute("aria-selected", b.dataset.pt === x);
+  });
+}
+$("ptabs").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (b) {
+    ptab(b.dataset.pt);
+    save();
+  }
+};
+</script>
+<script>
+/**
+ * Copy one day's sessions onto other days.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* copy a day */
+function busy(d, s, e) {
+  return (
+    st.sess.some(function (q) {
+      return q.d === d && s < q.e && e > q.s;
+    }) ||
+    st.com.some(function (c) {
+      return daysOf(c.d).indexOf(d) >= 0 && s < m(c.e) && e > m(c.s);
+    })
+  );
+}
+var cm_ = "add";
+$("cpd").onclick = function () {
+  var D = st.wkend ? 7 : 5;
+  opts(
+    $("cfrom"),
+    DL.slice(0, D).map(function (n, i) {
+      return [i, n];
+    }),
+    Math.min(TD, D - 1),
+  );
+  $("cto").innerHTML = DL.slice(0, D)
+    .map(function (n, i) {
+      return (
+        '<button type="button" class="chip" data-d="' +
+        i +
+        '" aria-pressed="false">' +
+        DN[i] +
+        "</button>"
+      );
+    })
+    .join("");
+  $("cmsg").textContent = "";
+  $("ov2").hidden = false;
+};
+$("cto").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+};
+$("cmode").onclick = function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  cm_ = b.dataset.cm;
+  [].forEach.call($("cmode").children, function (x) {
+    x.setAttribute("aria-selected", x === b);
+  });
+};
+$("ccan").onclick = function () {
+  $("ov2").hidden = true;
+};
+$("ov2").onclick = function (e) {
+  if (e.target === this) this.hidden = true;
+};
+$("capp").onclick = function () {
+  var from = +$("cfrom").value,
+    T = [].filter
+      .call($("cto").children, function (b) {
+        return b.getAttribute("aria-pressed") === "true";
+      })
+      .map(function (b) {
+        return +b.dataset.d;
+      })
+      .filter(function (d) {
+        return d !== from;
+      }),
+    src = st.sess.filter(function (q) {
+      return q.d === from;
+    });
+  if (!T.length) {
+    $("cmsg").textContent = "Choose at least one day to copy to.";
+    return;
+  }
+  if (!src.length) {
+    $("cmsg").textContent = "That day has no sessions to copy.";
+    return;
+  }
+  snap();
+  if (cm_ === "replace")
+    st.sess = st.sess.filter(function (q) {
+      return T.indexOf(q.d) < 0;
+    });
+  var skip = 0;
+  T.forEach(function (d) {
+    src.forEach(function (q) {
+      if (busy(d, q.s, q.e)) {
+        skip++;
+        return;
+      }
+      st.sess.push(Object.assign({}, q, { id: uid(), d: d, pin: true }));
+    });
+  });
+  st.sess.sort(function (a, b) {
+    return a.d - b.d || a.s - b.s;
+  });
+  st.gen = true;
+  save();
+  draw();
+  if (skip) {
+    $("cmsg").textContent =
+      "Copied. " +
+      skip +
+      " session" +
+      (skip > 1 ? "s were" : " was") +
+      " skipped because of overlaps.";
+    return;
+  }
+  $("ov2").hidden = true;
+};
+</script>
+<script>
+/**
+ * The Customize panel: theme, layout, text, template, export tabs.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* customize panel */
+var CT = [
+  ["theme", "Theme"],
+  ["layout", "Layout"],
+  ["text", "Text"],
+  ["tpl", "Template"],
+  ["exp", "Export"],
+];
+function cust() {
+  var sel = function (k, lab, o) {
+      return (
+        '<label class="rw"><span>' +
+        lab +
+        '</span><select data-k="' +
+        k +
+        '">' +
+        o
+          .map(function (x) {
+            return (
+              '<option value="' +
+              x[0] +
+              '"' +
+              (String(getK(k)) === String(x[0]) ? " selected" : "") +
+              ">" +
+              x[1] +
+              "</option>"
+            );
+          })
+          .join("") +
+        "</select></label>"
+      );
+    },
+    tg = function (k, lab) {
+      return (
+        '<label class="rw"><span>' +
+        lab +
+        '</span><input type="checkbox" data-k="' +
+        k +
+        '"' +
+        (getK(k) ? " checked" : "") +
+        "></label>"
+      );
+    },
+    sl = function (k, lab, a, b) {
+      return (
+        '<label class="rw"><span>' +
+        lab +
+        '</span><input type="range" data-k="' +
+        k +
+        '" min="' +
+        a +
+        '" max="' +
+        b +
+        '" value="' +
+        getK(k) +
+        '"></label>'
+      );
+    },
+    gp = function (x) {
+      return '<div class="grp">' + x + "</div>";
+    },
+    cp = function (t) {
+      return '<p class="cap">' + t + "</p>";
+    },
+    ta = function (k, lab, n) {
+      return (
+        cp(lab) +
+        '<textarea data-k="' +
+        k +
+        '" rows="' +
+        n +
+        '" spellcheck="false" class="code">' +
+        esc(getK(k)) +
+        "</textarea>"
+      );
+    },
+    ex = st.ex,
+    B = {};
+  B.theme =
+    cp("Look") +
+    '<div class="bar">' +
+    chips("tt", TH) +
+    "</div>" +
+    gp(sl("rad", "Corner radius", 0, 20) + sl("hr", "Row height", 34, 76));
+  B.layout =
+    cp("Orientation") +
+    '<div class="bar">' +
+    chips("orient", [
+      ["cols", "Days across"],
+      ["rows", "Days down"],
+    ]) +
+    "</div>" +
+    cp("Session style") +
+    '<div class="bar">' +
+    chips("fill", [
+      ["tint", "Tint"],
+      ["solid", "Solid"],
+      ["outline", "Outline"],
+      ["bar", "Bar"],
+    ]) +
+    "</div>" +
+    cp("Session text") +
+    '<div class="bar">' +
+    chips("vtext", [
+      [0, "Horizontal"],
+      [1, "Vertical"],
+    ]) +
+    "</div>" +
+    cp("Grid") +
+    gp(
+      tg("lines", "Grid lines") +
+        tg("fit", "Fit hours to my sessions") +
+        tg("today", "Highlight today") +
+        tg("now", "Show current-time line"),
+    );
+  B.text =
+    gp(
+      sel("tfont", "Font", [
+        ["", "Theme default"],
+        ["Karla", "Karla"],
+        ["Fraunces", "Fraunces"],
+        ["Space Mono", "Space Mono"],
+        ["System", "System"],
+      ]) +
+        sel("tw", "Name weight", [
+          [400, "Regular"],
+          [600, "Semibold"],
+          [700, "Bold"],
+          [800, "Extra bold"],
+        ]) +
+        sl("tsize", "Text size", 10, 20),
+    ) +
+    cp("Content") +
+    gp(
+      tg("times", "Show times") + tg("upper", "Uppercase day names") + tg("long", "Full day names"),
+    );
+  B.tpl =
+    (st.tt === "custom"
+      ? ""
+      : '<p class="hint" style="margin:12px 4px">Your template shows when the theme is My CSS. <button class="lnk" type="button" data-act="usetpl">Use it now</button></p>') +
+    ta("hhtml", "Header HTML (above the timetable)", 4) +
+    '<p class="hint" style="margin:6px 4px">Placeholders: {{title}} {{hours}} {{sessions}} {{days}} {{perday}} {{target}} {{today}}. Scripts and event handlers are removed. Everything runs in your browser; no server is involved.</p>' +
+    ta("fhtml", "Footer HTML (below the timetable)", 2) +
+    ta("css", "CSS", 10) +
+    '<p class="hint" style="margin:6px 4px">Variables: --tbg --tink --tmut --tline --r --tf --fs --c. Classes: .ttl .th .tf .g .gr .gh .gt .gc .grc .b .k0 to .k5 .cm .lst.</p><button class="btn sm" type="button" data-act="rtpl">Reset template</button>';
+  var pdf = ex.fmt === "pdf";
+  B.exp =
+    gp(
+      sel("ex.fmt", "Format", [
+        ["png", "PNG"],
+        ["jpg", "JPEG"],
+        ["pdf", "PDF (vector)"],
+        ["svg", "SVG (vector)"],
+      ]) +
+        (ex.fmt === "svg" || ex.fmt === "pdf"
+          ? ""
+          : sel("ex.scale", "Quality", [
+              [1, "Standard (1x)"],
+              [2, "High (2x)"],
+              [4, "Very high (4x)"],
+              [6, "Print (6x)"],
+            ])) +
+        (pdf
+          ? sel("ex.page", "Page", [
+              ["a4", "A4"],
+              ["letter", "US Letter"],
+              ["a3", "A3"],
+              ["fit", "Fit to image"],
+            ]) +
+            sel("ex.pori", "Orientation", [
+              ["auto", "Automatic"],
+              ["land", "Landscape"],
+              ["port", "Portrait"],
+            ])
+          : "") +
+        sel(
+          "ex.bg",
+          "Background",
+          [
+            ["theme", "Theme colour"],
+            ["white", "White"],
+          ].concat(ex.fmt === "png" || ex.fmt === "svg" ? [["clear", "Transparent"]] : []),
+        ) +
+        sel("ex.th", "Export theme", [["", "Same as screen"]].concat(TH)) +
+        sl("ex.pad", "Margin", 0, 80),
+    ) +
+    gp(
+      tg("ex.title", "Include title") +
+        tg("ex.legend", "Include legend") +
+        tg("ex.foot", "Include date") +
+        '<label class="rw"><span>File name</span><input type="text" data-k="ex.name" value="' +
+        esc(ex.name) +
+        '"></label>',
+    ) +
+    '<div id="expvw" class="expv"></div><p class="hint" id="exinfo" style="margin:8px 4px 0"></p><button class="btn pri" type="button" data-act="exgo" style="width:100%;margin-top:12px">Download ' +
+    ({ jpg: "JPEG" }[ex.fmt] || ex.fmt.toUpperCase()) +
+    "</button>";
+  $("ctabs").innerHTML = CT.map(function (t) {
+    return (
+      '<button type="button" role="tab" data-ct="' +
+      t[0] +
+      '" aria-selected="' +
+      (st.ctab === t[0]) +
+      '">' +
+      t[1] +
+      "</button>"
+    );
+  }).join("");
+  $("cbody").innerHTML = B[st.ctab];
+  if (st.ctab === "exp" && P && $("cust").open) expPrev();
+}
+$("cust").addEventListener("toggle", function () {
+  if (this.open) cust();
+});
+$("ctabs").onclick = function (e) {
+  var b = e.target.closest("button[data-ct]");
+  if (b) {
+    st.ctab = b.dataset.ct;
+    save();
+    cust();
+  }
+};
+$("cbody").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.k) {
+    var v = b.dataset.v;
+    setK(b.dataset.k, v === "true" ? true : v === "false" ? false : isNaN(+v) ? v : +v);
+    save();
+    cust();
+    draw();
+    return;
+  }
+  var a = b.dataset.act;
+  if (a === "usetpl") {
+    st.tt = "custom";
+    save();
+    cust();
+    draw();
+  }
+  if (a === "rtpl") {
+    st.css = SCSS;
+    st.hhtml = DEF.hhtml;
+    st.fhtml = "";
+    save();
+    cust();
+    draw();
+  }
+  if (a === "exgo" && P) exGo(st.ex.fmt);
+});
+$("cbody").addEventListener("input", function (e) {
+  var t = e.target,
+    k = t.dataset.k;
+  if (!k) return;
+  var v = t.value;
+  setK(
+    k,
+    t.type === "checkbox"
+      ? t.checked
+      : v === ""
+        ? ""
+        : t.tagName === "TEXTAREA" || t.type === "text" || isNaN(+v)
+          ? v
+          : +v,
+  );
+  save();
+  if (k === "ex.fmt") cust();
+  draw();
+});
+$("exs").onclick = function () {
+  st.ctab = "exp";
+  save();
+  $("cust").open = true;
+  cust();
+  $("cust").scrollIntoView({ block: "start" });
+};
+document.addEventListener("click", function (e) {
+  document.querySelectorAll("details.menu[open]").forEach(function (d) {
+    if (!d.contains(e.target) || e.target.closest(".mi")) d.open = false;
+  });
+});
+</script>
+<script>
+/**
+ * Export engine: one layout drawn to canvas (PNG, JPEG), SVG or vector PDF.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* export engine: one layout, drawn to canvas (PNG, JPEG, PDF) or SVG */
+function pal(tt) {
+  var h = document.createElement("div");
+  h.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden";
+  h.innerHTML =
+    '<div class="tt" ' +
+    ttA(tt) +
+    ">" +
+    [0, 1, 2, 3, 4, 5]
+      .map(function (i) {
+        return '<div class="b k' + i + '"></div>';
+      })
+      .join("") +
+    "</div>";
+  document.body.appendChild(h);
+  var t = h.firstChild,
+    cs = getComputedStyle(t),
+    g = function (n) {
+      return cs.getPropertyValue(n).trim();
+    },
+    o = {
+      bg: cs.backgroundColor,
+      ink: cs.color,
+      mut: g("--tmut") || "#777",
+      line: g("--tline") || "#ddd",
+      r: parseFloat(g("--r")) || 8,
+      font: cs.fontFamily,
+      cols: [].map.call(t.children, function (c) {
+        return getComputedStyle(c).getPropertyValue("--c").trim() || "#888";
+      }),
+    };
+  document.body.removeChild(h);
+  return o;
+}
+var _cx = document.createElement("canvas").getContext("2d");
+function fitT(t, sz, wt, font, mw) {
+  _cx.font = wt + " " + sz + "px " + font;
+  if (_cx.measureText(t).width <= mw) return t;
+  while (t.length > 1 && _cx.measureText(t + "…").width > mw) t = t.slice(0, -1);
+  return t + "…";
+}
+function exLayout(fo) {
+  var ex = st.ex,
+    tt = ex.th || st.tt,
+    c = pal(tt),
+    D = P.D,
+    w = win(P, st),
+    S = w[0],
+    E = w[1],
+    H = Math.ceil((E - S) / 60),
+    rows = st.orient === "rows",
+    fs = (+st.tsize || 13) * 1.15,
+    pad = +ex.pad || 0,
+    LW = rows ? 104 : 92,
+    TT = ex.title && st.title ? 88 : 14,
+    TH = TT + 36,
+    uh = rows ? 126 : Math.max(56, st.hr * 1.35),
+    CW = 164,
+    RH = 72,
+    GW = rows ? H * uh : D * CW,
+    GH = rows ? D * RH : H * uh,
+    names = [],
+    mins = {},
+    cols = {};
+  P.out.forEach(function (q) {
+    if (!(q.n in mins)) {
+      mins[q.n] = 0;
+      names.push(q.n);
+      cols[q.n] = c.cols[cc(q)];
+    }
+    mins[q.n] += q.e - q.s;
+  });
+  var LG = ex.legend && names.length ? (names.length > 6 ? 74 : 48) : 0,
+    FT = ex.foot ? 32 : 0,
+    W = Math.ceil(pad * 2 + LW + GW),
+    HT = Math.ceil(pad * 2 + TH + GH + LG + FT),
+    X = pad + LW,
+    Y = pad + TH,
+    ops = [],
+    font = fo || c.font,
+    mode =
+      st.fill !== "tint"
+        ? st.fill
+        : { terminal: "outline", blueprint: "outline", brutal: "solid" }[tt] || "tint",
+    T = function (x, y, t, sz, wt, al, fl, mw) {
+      ops.push(["t", x, y, mw ? fitT(t, sz, wt, font, mw) : t, sz, wt, al, fl]);
+    },
+    L = function (x1, y1, x2, y2) {
+      if (st.lines) ops.push(["l", x1, y1, x2, y2, c.line]);
+    },
+    k,
+    d;
+  if (ex.title && st.title) {
+    var tot0 = P.out.reduce(function (a, q) {
+        return a + q.e - q.s;
+      }, 0),
+      tw0 = tgtWeek();
+    T(pad, pad + 40, st.title, Math.round(fs * 2.1), 700, "start", c.ink, W - pad * 2);
+    T(
+      pad,
+      pad + 68,
+      hh(tot0) +
+        " planned this week" +
+        (tw0 ? ", target " + hh(tw0 * 60) : "") +
+        ", " +
+        D +
+        " days",
+      fs,
+      400,
+      "start",
+      c.mut,
+      W - pad * 2,
+    );
+  }
+  for (k = 0; k <= H; k++) {
+    var pp = k * uh;
+    if (rows) {
+      L(X + pp, Y, X + pp, Y + GH);
+      if (k < H) T(X + pp + 6, Y - 12, ft(S + k * 60), fs - 1, 400, "start", c.mut);
+    } else {
+      L(X, Y + pp, X + GW, Y + pp);
+      if (k < H) T(X - 10, Y + pp + 5, ft(S + k * 60), fs - 1, 400, "end", c.mut);
+    }
+  }
+  for (d = 0; d <= D; d++) {
+    if (rows) L(pad, Y + d * RH, X + GW, Y + d * RH);
+    else L(X + d * CW, Y, X + d * CW, Y + GH);
+  }
+  for (d = 0; d < D; d++) {
+    var nm = dn(d);
+    if (st.upper) nm = nm.toUpperCase();
+    var f2 = c.ink;
+    if (rows) T(pad, Y + d * RH + RH / 2 + 5, nm, fs + 1, 700, "start", f2);
+    else T(X + d * CW + CW / 2, Y - 14, nm, fs + 1, 700, "middle", f2);
+  }
+  var bx = function (q, col, label, sub, cm) {
+    var a = Math.max(q.s, S),
+      b = Math.min(q.e, E);
+    if (b <= a) return;
+    var x, y, wd, h;
+    if (rows) {
+      x = X + ((a - S) / 60) * uh + 1;
+      wd = ((b - a) / 60) * uh - 2;
+      y = Y + q.d * RH + 5;
+      h = RH - 10;
+    } else {
+      x = X + q.d * CW + 3;
+      wd = CW - 6;
+      y = Y + ((a - S) / 60) * uh + 1;
+      h = ((b - a) / 60) * uh - 2;
+    }
+    var fl = cm ? c.mut : mode === "outline" || mode === "bar" ? null : col,
+      fo = cm ? 0.24 : mode === "tint" ? 0.22 : 1,
+      sk = cm
+        ? null
+        : mode === "outline"
+          ? col
+          : tt === "brutal" && mode === "solid"
+            ? "#000"
+            : null,
+      txt = mode === "solid" && !cm ? "#16130e" : c.ink;
+    if (ex.bg !== "clear")
+      ops.push(["r", x, y, wd, h, c.r, ex.bg === "white" ? "#ffffff" : c.bg, 1, null, 0, 0]);
+    ops.push(["r", x, y, wd, h, c.r, fl, fo, sk, 1.8, 0]);
+    if (cm || mode === "tint" || mode === "bar") ops.push(["b", x, y, wd, h, col, c.r]);
+    T(x + 14, y + fs + 9, label, fs, +st.tw || 700, "start", txt, wd - 22);
+    if (sub && h > fs * 2 + 14)
+      T(
+        x + 14,
+        y + fs * 2 + 12,
+        sub,
+        fs - 2,
+        400,
+        "start",
+        mode === "solid" && !cm ? txt : c.mut,
+        wd - 22,
+      );
+  };
+  st.com.forEach(function (cm) {
+    daysOf(cm.d).forEach(function (d) {
+      if (d < D) bx({ d: d, s: m(cm.s), e: m(cm.e) }, c.mut, cm.t, "", true);
+    });
+  });
+  P.out.forEach(function (q) {
+    bx(
+      q,
+      c.cols[cc(q)],
+      q.n,
+      (st.times ? rng(q) : "") + (q.note ? (st.times ? " · " : "") + q.note : ""),
+      false,
+    );
+  });
+  if (LG) {
+    var lx = pad,
+      ly = Y + GH + 34;
+    names.forEach(function (n) {
+      var lab = n + ", " + hh(mins[n]);
+      _cx.font = "400 " + fs + "px " + font;
+      var wd = _cx.measureText(lab).width + 44;
+      if (lx + wd > W - pad && lx > pad) {
+        lx = pad;
+        ly += 26;
+      }
+      ops.push(["r", lx, ly - 11, 12, 12, 3, cols[n], 1, null, 0, 0]);
+      T(lx + 20, ly, lab, fs, 400, "start", c.ink);
+      lx += wd;
+    });
+  }
+  if (FT)
+    T(
+      W - pad,
+      HT - pad - 8,
+      new Date().toLocaleDateString() + "  ·  Timetable Studio",
+      fs - 2,
+      400,
+      "end",
+      c.mut,
+    );
+  return { W: W, H: HT, ops: ops, bg: c.bg, font: font };
+}
+function exBg(L) {
+  var b = st.ex.bg;
+  return b === "white" ? "#ffffff" : b === "clear" ? null : L.bg;
+}
+function toCanvas(L, sc, bg, cw, ch, ox, oy) {
+  var cv = document.createElement("canvas");
+  cv.width = Math.ceil(cw || L.W * sc);
+  cv.height = Math.ceil(ch || L.H * sc);
+  var x = cv.getContext("2d");
+  if (bg) {
+    x.fillStyle = bg;
+    x.fillRect(0, 0, cv.width, cv.height);
+  }
+  x.translate(ox || 0, oy || 0);
+  x.scale(sc, sc);
+  var rr = function (a, b, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    x.beginPath();
+    x.moveTo(a + r, b);
+    x.arcTo(a + w, b, a + w, b + h, r);
+    x.arcTo(a + w, b + h, a, b + h, r);
+    x.arcTo(a, b + h, a, b, r);
+    x.arcTo(a, b, a + w, b, r);
+    x.closePath();
+  };
+  L.ops.forEach(function (o) {
+    var t = o[0];
+    if (t === "l") {
+      x.strokeStyle = o[5];
+      x.lineWidth = 1;
+      x.beginPath();
+      x.moveTo(o[1], o[2]);
+      x.lineTo(o[3], o[4]);
+      x.stroke();
+    } else if (t === "r") {
+      rr(o[1], o[2], o[3], o[4], o[5]);
+      if (o[6]) {
+        x.globalAlpha = o[7];
+        x.fillStyle = o[6];
+        x.fill();
+        x.globalAlpha = 1;
+      }
+      if (o[8]) {
+        x.strokeStyle = o[8];
+        x.lineWidth = o[9];
+        x.setLineDash(o[10] ? [5, 4] : []);
+        x.stroke();
+        x.setLineDash([]);
+      }
+    } else if (t === "b") {
+      x.save();
+      rr(o[1], o[2], o[3], o[4], o[6]);
+      x.clip();
+      x.fillStyle = o[5];
+      x.fillRect(o[1], o[2], 5, o[4]);
+      x.restore();
+    } else {
+      x.font = o[5] + " " + o[4] + "px " + L.font;
+      x.textAlign = o[6] === "middle" ? "center" : o[6] === "end" ? "right" : "left";
+      x.fillStyle = o[7];
+      x.fillText(o[3], o[1], o[2]);
+    }
+  });
+  return cv;
+}
+function toSVG(L, bg) {
+  var n = 0,
+    o = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+        L.W +
+        '" height="' +
+        L.H +
+        '" viewBox="0 0 ' +
+        L.W +
+        " " +
+        L.H +
+        '" font-family="' +
+        esc(L.font) +
+        '" text-rendering="geometricPrecision">',
+    ];
+  if (bg) o.push('<rect width="100%" height="100%" fill="' + esc(bg) + '"/>');
+  L.ops.forEach(function (p) {
+    var t = p[0];
+    if (t === "l")
+      o.push(
+        '<line x1="' +
+          p[1] +
+          '" y1="' +
+          p[2] +
+          '" x2="' +
+          p[3] +
+          '" y2="' +
+          p[4] +
+          '" stroke="' +
+          esc(p[5]) +
+          '"/>',
+      );
+    else if (t === "r")
+      o.push(
+        '<rect x="' +
+          p[1] +
+          '" y="' +
+          p[2] +
+          '" width="' +
+          p[3] +
+          '" height="' +
+          p[4] +
+          '" rx="' +
+          p[5] +
+          '" fill="' +
+          (p[6] ? esc(p[6]) : "none") +
+          '" fill-opacity="' +
+          p[7] +
+          '" stroke="' +
+          (p[8] ? esc(p[8]) : "none") +
+          '" stroke-width="' +
+          p[9] +
+          '"' +
+          (p[10] ? ' stroke-dasharray="5 4"' : "") +
+          "/>",
+      );
+    else if (t === "b") {
+      var id = "b" + n++;
+      o.push(
+        '<clipPath id="' +
+          id +
+          '"><rect x="' +
+          p[1] +
+          '" y="' +
+          p[2] +
+          '" width="' +
+          p[3] +
+          '" height="' +
+          p[4] +
+          '" rx="' +
+          p[6] +
+          '"/></clipPath><rect x="' +
+          p[1] +
+          '" y="' +
+          p[2] +
+          '" width="5" height="' +
+          p[4] +
+          '" fill="' +
+          esc(p[5]) +
+          '" clip-path="url(#' +
+          id +
+          ')"/>',
+      );
+    } else
+      o.push(
+        '<text x="' +
+          p[1] +
+          '" y="' +
+          p[2] +
+          '" font-size="' +
+          p[4] +
+          '" font-weight="' +
+          p[5] +
+          '" text-anchor="' +
+          p[6] +
+          '" fill="' +
+          esc(p[7]) +
+          '">' +
+          esc(p[3]) +
+          "</text>",
+      );
+  });
+  o.push("</svg>");
+  return o.join("");
+}
+var _px = document.createElement("canvas");
+_px.width = _px.height = 1;
+var _pc = _px.getContext("2d", { willReadFrequently: true });
+function rgba(c) {
+  _pc.clearRect(0, 0, 1, 1);
+  _pc.fillStyle = "#000";
+  _pc.fillStyle = c;
+  _pc.fillRect(0, 0, 1, 1);
+  var d = _pc.getImageData(0, 0, 1, 1).data;
+  return [d[0] / 255, d[1] / 255, d[2] / 255, d[3] / 255];
+}
+function pdfVec(L, bg, pw, ph, k, ox, oy) {
+  var n = function (v) {
+      return Math.round(v * 100) / 100;
+    },
+    col = function (c) {
+      var a = rgba(c);
+      return n(a[0]) + " " + n(a[1]) + " " + n(a[2]);
+    },
+    gs = {},
+    G = function (a) {
+      a = Math.round(a * 100) / 100;
+      if (a >= 0.99) return "";
+      var q = "G" + Math.round(a * 100);
+      gs[q] = a;
+      return "/" + q + " gs ";
+    },
+    rr = function (x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      var c = r * 0.5523;
+      return (
+        n(x + r) +
+        " " +
+        n(y) +
+        " m " +
+        n(x + w - r) +
+        " " +
+        n(y) +
+        " l " +
+        n(x + w - r + c) +
+        " " +
+        n(y) +
+        " " +
+        n(x + w) +
+        " " +
+        n(y + r - c) +
+        " " +
+        n(x + w) +
+        " " +
+        n(y + r) +
+        " c " +
+        n(x + w) +
+        " " +
+        n(y + h - r) +
+        " l " +
+        n(x + w) +
+        " " +
+        n(y + h - r + c) +
+        " " +
+        n(x + w - r + c) +
+        " " +
+        n(y + h) +
+        " " +
+        n(x + w - r) +
+        " " +
+        n(y + h) +
+        " c " +
+        n(x + r) +
+        " " +
+        n(y + h) +
+        " l " +
+        n(x + r - c) +
+        " " +
+        n(y + h) +
+        " " +
+        n(x) +
+        " " +
+        n(y + h - r + c) +
+        " " +
+        n(x) +
+        " " +
+        n(y + h - r) +
+        " c " +
+        n(x) +
+        " " +
+        n(y + r) +
+        " l " +
+        n(x) +
+        " " +
+        n(y + r - c) +
+        " " +
+        n(x + r - c) +
+        " " +
+        n(y) +
+        " " +
+        n(x + r) +
+        " " +
+        n(y) +
+        " c h"
+      );
+    },
+    wa = function (t) {
+      var M = {
+          "–": "\x96",
+          "—": "\x97",
+          "‘": "\x91",
+          "’": "\x92",
+          "“": "\x93",
+          "”": "\x94",
+          "•": "\x95",
+          "…": "\x85",
+        },
+        o = "",
+        i,
+        ch,
+        c;
+      for (i = 0; i < t.length; i++) {
+        ch = t[i];
+        c = ch.charCodeAt(0);
+        o += M[ch] || (c < 256 ? ch : "?");
+      }
+      return o.replace(/[\\()]/g, "\\$&");
+    },
+    o = [];
+  o.push(
+    col(bg) + " rg 0 0 " + n(pw) + " " + n(ph) + " re f",
+    "q " + n(k) + " 0 0 " + n(-k) + " " + n(ox) + " " + n(oy + L.H * k) + " cm",
+  );
+  L.ops.forEach(function (p) {
+    var t = p[0];
+    if (t === "l")
+      o.push(
+        "q " +
+          G(rgba(p[5])[3]) +
+          col(p[5]) +
+          " RG 1 w " +
+          n(p[1]) +
+          " " +
+          n(p[2]) +
+          " m " +
+          n(p[3]) +
+          " " +
+          n(p[4]) +
+          " l S Q",
+      );
+    else if (t === "r") {
+      if (p[6])
+        o.push(
+          "q " +
+            G(rgba(p[6])[3] * p[7]) +
+            col(p[6]) +
+            " rg " +
+            rr(p[1], p[2], p[3], p[4], p[5]) +
+            " f Q",
+        );
+      if (p[8])
+        o.push(
+          "q " +
+            G(rgba(p[8])[3]) +
+            col(p[8]) +
+            " RG " +
+            p[9] +
+            " w " +
+            (p[10] ? "[5 4] 0 d " : "") +
+            rr(p[1], p[2], p[3], p[4], p[5]) +
+            " S Q",
+        );
+    } else if (t === "b")
+      o.push(
+        "q " +
+          rr(p[1], p[2], p[3], p[4], p[6]) +
+          " W n " +
+          col(p[5]) +
+          " rg " +
+          n(p[1]) +
+          " " +
+          n(p[2]) +
+          " 5 " +
+          n(p[4]) +
+          " re f Q",
+      );
+    else {
+      var bd = p[5] >= 600;
+      _cx.font = (bd ? "700" : "400") + " " + p[4] + "px Helvetica, Arial, sans-serif";
+      var w = _cx.measureText(p[3]).width,
+        x = p[6] === "middle" ? p[1] - w / 2 : p[6] === "end" ? p[1] - w : p[1];
+      o.push(
+        "q " +
+          G(rgba(p[7])[3]) +
+          col(p[7]) +
+          " rg BT /" +
+          (bd ? "F2" : "F1") +
+          " " +
+          p[4] +
+          " Tf 1 0 0 -1 " +
+          n(x) +
+          " " +
+          n(p[2]) +
+          " Tm (" +
+          wa(p[3]) +
+          ") Tj ET Q",
+      );
+    }
+  });
+  o.push("Q");
+  var content = o.join("\n"),
+    gsd = Object.keys(gs)
+      .map(function (q) {
+        return "/" + q + "<</ca " + gs[q] + "/CA " + gs[q] + ">>";
+      })
+      .join("");
+  var parts = [],
+    off = [],
+    pos = 0,
+    add = function (t) {
+      var u = new Uint8Array(t.length),
+        i;
+      for (i = 0; i < t.length; i++) u[i] = t.charCodeAt(i) & 255;
+      parts.push(u);
+      pos += u.length;
+    },
+    obj = function (i, b) {
+      off[i] = pos;
+      add(i + " 0 obj\n" + b + "\nendobj\n");
+    };
+  add("%PDF-1.4\n");
+  obj(1, "<</Type/Catalog/Pages 2 0 R>>");
+  obj(2, "<</Type/Pages/Kids[3 0 R]/Count 1>>");
+  obj(
+    3,
+    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 " +
+      n(pw) +
+      " " +
+      n(ph) +
+      "]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>/ExtGState<<" +
+      gsd +
+      ">>>>/Contents 4 0 R>>",
+  );
+  obj(4, "<</Length " + content.length + ">>\nstream\n" + content + "\nendstream");
+  obj(5, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>");
+  obj(6, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>");
+  var xr = pos;
+  add(
+    "xref\n0 7\n0000000000 65535 f \n" +
+      [1, 2, 3, 4, 5, 6]
+        .map(function (i) {
+          return ("0000000000" + off[i]).slice(-10) + " 00000 n \n";
+        })
+        .join("") +
+      "trailer\n<</Size 7/Root 1 0 R>>\nstartxref\n" +
+      xr +
+      "\n%%EOF",
+  );
+  return new Blob(parts, { type: "application/pdf" });
+}
+function exFonts(cb) {
+  var f = pal(st.ex.th || st.tt).font;
+  try {
+    Promise.all(
+      ["400", "700"].map(function (w) {
+        return document.fonts.load(w + " 16px " + f);
+      }),
+    ).then(function () {
+      cb();
+    }, cb);
+  } catch (e) {
+    cb();
+  }
+}
+function exMake(fmt, cb) {
+  exFonts(function () {
+    var ex = st.ex,
+      nm = (ex.name || "").replace(/[^\w\- ]+/g, "").trim() || "study-timetable",
+      sc = +ex.scale || 4;
+    if (fmt === "pdf") {
+      var L = exLayout("Helvetica, Arial, sans-serif"),
+        bg = exBg(L) || "#ffffff",
+        PS = { a4: [595.28, 841.89], letter: [612, 792], a3: [841.89, 1190.55] },
+        ps = PS[ex.page],
+        fit = !ps,
+        pw,
+        ph;
+      if (fit) {
+        pw = L.W * 0.75;
+        ph = L.H * 0.75;
+      } else {
+        pw = ps[0];
+        ph = ps[1];
+        if (ex.pori === "land" || (ex.pori !== "port" && L.W >= L.H)) {
+          var t = pw;
+          pw = ph;
+          ph = t;
+        }
+      }
+      var mg = fit ? 0 : 28,
+        k = Math.min((pw - mg * 2) / L.W, (ph - mg * 2) / L.H);
+      cb(pdfVec(L, bg, pw, ph, k, (pw - L.W * k) / 2, (ph - L.H * k) / 2), nm + ".pdf");
+      return;
+    }
+    var L2 = exLayout(),
+      bg2 = exBg(L2);
+    if (fmt === "svg") {
+      cb(new Blob([toSVG(L2, bg2)], { type: "image/svg+xml" }), nm + ".svg");
+      return;
+    }
+    sc = Math.min(sc, Math.sqrt(1.6e8 / (L2.W * L2.H)));
+    if (fmt === "png") {
+      toCanvas(L2, sc, bg2).toBlob(function (b) {
+        cb(b, nm + ".png");
+      }, "image/png");
+      return;
+    }
+    toCanvas(L2, sc, bg2 || "#ffffff").toBlob(
+      function (b) {
+        cb(b, nm + ".jpg");
+      },
+      "image/jpeg",
+      0.97,
+    );
+  });
+}
+function exGo(fmt) {
+  if (!P || !DLd) return;
+  exMake(fmt, function (b, n) {
+    dl(n, b, b.type);
+  });
+}
+function expPrev() {
+  var w = $("expvw");
+  if (!w || !P) return;
+  exFonts(function () {
+    var L = exLayout(),
+      bg = exBg(L),
+      sc = Math.max(1, ((w.clientWidth || 520) * (window.devicePixelRatio || 1)) / L.W),
+      cv = toCanvas(L, sc, bg),
+      f = st.ex.fmt,
+      e = $("exinfo"),
+      z = Math.min(+st.ex.scale || 4, Math.sqrt(1.6e8 / (L.W * L.H)));
+    w.innerHTML = "";
+    w.appendChild(cv);
+    if (e)
+      e.textContent =
+        f === "pdf" || f === "svg"
+          ? "Vector output: text and lines stay sharp at any zoom or print size."
+          : Math.round(L.W * z) + " × " + Math.round(L.H * z) + " px";
+  });
+}
+$("pngd").onclick = function () {
+  exGo("png");
+};
+$("pdfd").onclick = function () {
+  exGo("pdf");
+};
+$("jpgd").onclick = function () {
+  exGo("jpg");
+};
+$("svgd").onclick = function () {
+  exGo("svg");
+};
+</script>
+<script>
+/**
+ * Light/Dark/Auto mode, backup and restore, live clock refresh.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* colour mode, backup, live clock */
+function skin(x) {
+  st.skin = x;
+  var r = document.documentElement;
+  if (x === "auto") r.removeAttribute("data-theme");
+  else r.setAttribute("data-theme", x);
+  $("skin").textContent = { auto: "Auto", light: "Light", dark: "Dark" }[x];
+}
+$("skin").onclick = function () {
+  skin({ auto: "light", light: "dark", dark: "auto" }[st.skin || "auto"]);
+  save();
+};
+skin(st.skin || "auto");
+function num(v, a, b, d) {
+  v = +v;
+  return isNaN(v) ? d : Math.min(b, Math.max(a, v));
+}
+function restore(o) {
+  var r = {};
+  Object.keys(DEF).forEach(function (k) {
+    var v = o[k],
+      d = DEF[k];
+    if (v == null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d)) return;
+    if (k === "subs")
+      v = v.slice(0, 40).map(function (x) {
+        return {
+          n: String(x.n || "").slice(0, 40),
+          h: num(x.h, 0, 80, 0),
+          p: num(x.p, 1, 3, 2),
+          u: x.u === "d" ? "d" : "w",
+        };
+      });
+    else if (k === "com")
+      v = v.slice(0, 60).map(function (x) {
+        var t = /^\d\d:\d\d$/;
+        return {
+          t: String(x.t || "").slice(0, 40),
+          d: /^(wk|all|we|[0-6])$/.test(String(x.d)) ? String(x.d) : "wk",
+          s: t.test(x.s) ? x.s : "09:00",
+          e: t.test(x.e) ? x.e : "10:00",
+        };
+      });
+    else if (k === "sess")
+      v = v.slice(0, 600).map(function (x) {
+        var y = {
+          id: uid(),
+          d: num(x.d, 0, 6, 0),
+          s: num(x.s, 0, 1439, 0),
+          e: num(x.e, 1, 1440, 60),
+          i: num(x.i, 0, 99, 0),
+          n: String(x.n || "Study").slice(0, 40),
+          pin: !!x.pin,
+          done: false,
+        };
+        if (x.col != null) y.col = num(x.col, 0, 5, 0);
+        if (x.note) y.note = String(x.note).slice(0, 60);
+        return y;
+      });
+    else if (typeof v === "object") {
+      var m2 = Object.assign({}, d);
+      Object.keys(d).forEach(function (q) {
+        if (typeof v[q] === typeof d[q]) m2[q] = v[q];
+      });
+      v = m2;
+    } else if (typeof v === "string") v = v.slice(0, 20000);
+    r[k] = v;
+  });
+  return r;
+}
+$("bakd").onclick = function () {
+  dl("timetable-studio-backup.json", JSON.stringify(st, null, 1), "application/json");
+};
+$("restf").onchange = function () {
+  var f = this.files[0],
+    inp = this;
+  if (!f) return;
+  var rd = new FileReader(),
+    eh = $("eh"),
+    old = eh.textContent;
+  rd.onload = function () {
+    try {
+      var o = restore(JSON.parse(rd.result));
+      snap();
+      Object.assign(st, o);
+      save();
+      fill();
+      setMode(st.mode);
+      skin(st.skin || "auto");
+      draw();
+      eh.textContent = "Backup restored.";
+    } catch (e) {
+      eh.textContent = "That file could not be read.";
+    }
+    eh.hidden = false;
+    setTimeout(function () {
+      eh.textContent = old;
+    }, 3500);
+  };
+  rd.readAsText(f);
+  inp.value = "";
+};
+setInterval(function () {
+  if (!P || !$("ov").hidden || !$("ov2").hidden) return;
+  var a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  draw();
+}, 60000);
+</script>
+<script>
+/**
+ * Screen view (chrome-free full-window timetable).
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* screen view */
+function scrOn(on) {
+  if (on && !P) return;
+  document.body.classList.toggle("scr", on);
+  $("xscr").hidden = !on;
+  scrHr = on
+    ? Math.max(
+        26,
+        Math.floor((innerHeight - 170) / Math.ceil((win(P, st)[1] - win(P, st)[0]) / 60)),
+      )
+    : 0;
+  draw();
+  window.scrollTo(0, 0);
+}
+$("scr").onclick = function () {
+  scrOn(true);
+};
+$("xscr").onclick = function () {
+  scrOn(false);
+};
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && document.body.classList.contains("scr") && $("ov").hidden) scrOn(false);
+});
+</script>
+<script>
+/**
+ * Hero animation and application start-up. Loaded last.
+ * Part of Timetable Studio. Classic script: shares the page's global scope,
+ * loaded in numeric order (see docs/ARCHITECTURE.md).
+ */
+/* hero: a week that fills with sessions around fixed classes */
+(function () {
+  var el = $("art");
+  if (!el) return;
+  var DYS = ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    FIX = [
+      [0, 9, 12, "Classes"],
+      [1, 9, 12, "Classes"],
+      [2, 9, 12, "Classes"],
+      [3, 9, 12, "Classes"],
+      [4, 9, 11, "Classes"],
+      [0, 12.5, 13.25, "Lunch"],
+      [1, 12.5, 13.25, "Lunch"],
+      [2, 12.5, 13.25, "Lunch"],
+      [3, 12.5, 13.25, "Lunch"],
+      [4, 12.5, 13.25, "Lunch"],
+      [2, 17.5, 18.5, "Gym"],
+    ],
+    SES = [
+      [0, 13.5, 15, "Maths", 0],
+      [0, 16, 17, "Biology", 1],
+      [1, 13.5, 14.5, "History", 2],
+      [1, 15, 16.5, "Maths", 0],
+      [2, 8, 9, "Biology", 1],
+      [2, 13.5, 15, "Coding", 3],
+      [3, 13.5, 14.5, "History", 2],
+      [3, 16, 17, "Maths", 0],
+      [4, 13.5, 15, "Coding", 3],
+      [4, 15.5, 16.5, "Biology", 1],
+      [1, 8, 9, "Coding", 3],
+      [3, 8, 9, "History", 2],
+    ],
+    A = 8,
+    Z = 19,
+    pos = function (a, b) {
+      return "top:" + ((a - A) / (Z - A)) * 100 + "%;height:" + ((b - a) / (Z - A)) * 100 + "%";
+    },
+    tot = 0,
+    TG = 15;
+  SES.forEach(function (x) {
+    tot += x[2] - x[1];
+  });
+  var h =
+    '<div class="hw-top"><b id="hwn">0 h</b><span>of ' +
+    TG +
+    ' h planned this week</span></div><div class="hw-bar"><i id="hwb"></i></div><div class="hw-grid"><div class="hw-ax">' +
+    [9, 12, 15, 18]
+      .map(function (t) {
+        return '<em style="top:' + ((t - A) / (Z - A)) * 100 + '%">' + t + ":00</em>";
+      })
+      .join("") +
+    "</div>";
+  DYS.forEach(function (d, i) {
+    h +=
+      '<div class="hw-col"><span>' +
+      d +
+      '</span><div class="hw-track">' +
+      FIX.filter(function (f) {
+        return f[0] === i;
+      })
+        .map(function (f) {
+          return '<div class="hw-b fx" style="' + pos(f[1], f[2]) + '">' + f[3] + "</div>";
+        })
+        .join("") +
+      SES.filter(function (f) {
+        return f[0] === i;
+      })
+        .map(function (f) {
+          return (
+            '<div class="hw-b s k' +
+            f[4] +
+            '" data-h="' +
+            (f[2] - f[1]) +
+            '" style="' +
+            pos(f[1], f[2]) +
+            '">' +
+            f[3] +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</div></div>";
+  });
+  el.innerHTML = h + "</div>";
+  el.setAttribute("role", "img");
+  el.setAttribute(
+    "aria-label",
+    "A weekly timetable filling with study sessions around fixed classes, lunch and gym",
+  );
+  var bl = [].slice.call(el.querySelectorAll(".hw-b.s")),
+    n = $("hwn"),
+    bar = $("hwb"),
+    still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches,
+    i,
+    sum;
+  function upd(v) {
+    n.textContent = Math.round(v * 10) / 10 + " h";
+    bar.style.width = Math.min(100, (v / TG) * 100) + "%";
+  }
+  function run() {
+    bl.forEach(function (b) {
+      b.classList.remove("in");
+    });
+    upd(0);
+    i = 0;
+    sum = 0;
+    (function step() {
+      if (document.hidden) {
+        setTimeout(step, 600);
+        return;
+      }
+      if (i >= bl.length) {
+        setTimeout(run, 3400);
+        return;
+      }
+      var b = bl[i++];
+      b.classList.add("in");
+      sum += +b.dataset.h;
+      upd(sum);
+      setTimeout(step, 460);
+    })();
+  }
+  if (still) {
+    bl.forEach(function (b) {
+      b.classList.add("in");
+    });
+    upd(tot);
+  } else setTimeout(run, 500);
+})();
+fill();
+setMode(st.mode);
+if (st.gen && !st.sess.length) run();
+else draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,440 @@
+/* Apple-style UI layer: segmented controls, grouped rows, cards, dialogs */
+/* ===== Apple-style layer ===== */
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e5e5ea;
+  --acc: #0a66d6;
+  --acc-ink: #ffffff;
+  --ok: #34c759;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101012;
+    --card: #1c1c1e;
+    --ink: #f5f5f7;
+    --muted: #98989d;
+    --line: #2c2c2e;
+    --acc: #4c9aff;
+    --acc-ink: #0b0b0c;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101012;
+  --card: #1c1c1e;
+  --ink: #f5f5f7;
+  --muted: #98989d;
+  --line: #2c2c2e;
+  --acc: #4c9aff;
+  --acc-ink: #0b0b0c;
+}
+body {
+  font: 15px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+legend,
+.brand,
+.mode b {
+  font-family: var(--ui);
+  letter-spacing: -0.022em;
+}
+.hero h1 {
+  font-size: clamp(38px, 6.6vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  max-width: 15ch;
+}
+.hero p {
+  font-size: 19px;
+}
+section.tool > .wrap > h2 {
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.top {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.btn {
+  border-radius: 999px;
+  font-weight: 500;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.btn:hover {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  border: 0;
+}
+.btn.pri {
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+.btn.pri:hover {
+  background: var(--acc);
+  filter: brightness(1.08);
+}
+.lnk {
+  font: inherit;
+  color: var(--acc);
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.lnk:hover {
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+}
+form,
+.out,
+#wiz {
+  background: var(--card);
+  border: 0;
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 18px 40px -28px rgba(0, 0, 0, 0.25);
+}
+.chip {
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-weight: 500;
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.seg button {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px var(--ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button[aria-selected="true"],
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+#ptabs {
+  margin-bottom: 6px;
+}
+#ctabs {
+  overflow-x: auto;
+}
+.modes {
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.mode {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: center;
+  padding: 10px 12px;
+}
+.mode b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.mode span {
+  font-size: 12px;
+}
+.mode[aria-selected="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.cap {
+  margin: 20px 12px 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.grp {
+  background: var(--bg);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.rw {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink) !important;
+  margin: 0;
+}
+.grp .rw:first-child {
+  border-top: 0;
+}
+.rw > span:first-child {
+  flex: 1;
+}
+.rw select,
+.rw input:not([type="checkbox"]):not([type="range"]) {
+  width: auto;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  text-align: right;
+  font: inherit;
+  max-width: 60%;
+}
+.rw input[type="range"] {
+  width: 55%;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--acc);
+}
+.rwc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rwc input {
+  width: 64px !important;
+}
+.rw input[type="checkbox"],
+.chk input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 51px;
+  height: 31px;
+  min-height: 31px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.2s;
+  margin: 0;
+  border: 0;
+}
+.rw input[type="checkbox"]::after,
+.chk input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s;
+}
+.rw input[type="checkbox"]:checked,
+.chk input[type="checkbox"]:checked {
+  background: var(--ok);
+}
+.rw input[type="checkbox"]:checked::after,
+.chk input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}
+#subs .subj,
+#coms .com {
+  background: var(--bg);
+  border: 0;
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+#subs input,
+#subs select,
+#coms input,
+#coms select {
+  background: var(--card);
+  border: 0;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.foot {
+  margin-top: 22px;
+}
+.links {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pane .btn {
+  margin: 4px 0;
+}
+#wiz h3 {
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.opt {
+  border: 0;
+  background: var(--bg);
+  border-radius: 14px;
+  min-height: 52px;
+}
+.opt:hover {
+  background: color-mix(in srgb, var(--acc) 10%, var(--bg));
+}
+.prg i {
+  background: var(--acc);
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 2px 4px 12px;
+}
+.sn b {
+  display: block;
+  font: 700 30px/1.1 var(--ui);
+  letter-spacing: -0.03em;
+}
+.sn span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dbars {
+  display: grid;
+  grid-template-columns: repeat(var(--D), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 4px 18px;
+}
+.db {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.db small {
+  color: var(--ink);
+  font-size: 12px;
+}
+.bar2 {
+  position: relative;
+  width: 100%;
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.bar2 i {
+  width: 56%;
+  background: var(--acc);
+  border-radius: 6px 6px 2px 2px;
+  min-height: 2px;
+}
+.bar2 u {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--muted);
+}
+.sum {
+  display: none;
+}
+.cust textarea.code {
+  width: 100%;
+  font:
+    12px/1.55 "Space Mono",
+    ui-monospace,
+    monospace;
+  padding: 12px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  resize: vertical;
+}
+.expv {
+  margin-top: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: repeating-conic-gradient(#d9d9de 0 25%, #fff 0 50%) 0 0/16px 16px;
+}
+.expv canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#ttl {
+  font: 700 28px var(--ui);
+  letter-spacing: -0.03em;
+}
+.tt .sub {
+  margin: 0 6px 10px;
+  color: var(--tmut);
+  font-size: 0.95em;
+}
+.tt .th,
+.tt .tf {
+  padding: 0 2px;
+}
+.scr .cust,
+.scr #stats {
+  display: none !important;
+}
+.scr .stats {
+  display: none;
+}
+@media print {
+  .cust,
+  #stats,
+  #ov2 {
+    display: none !important;
+  }
+}
+@media (max-width: 560px) {
+  .rw select,
+  .rw input:not([type="checkbox"]):not([type="range"]) {
+    max-width: 52%;
+  }
+  .stats {
+    gap: 8px 20px;
+  }
+  .sn b {
+    font-size: 24px;
+  }
+  form,
+  .out,
+  #wiz {
+    padding: 16px;
+    border-radius: 20px;
+  }
+}

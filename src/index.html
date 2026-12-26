@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timetable Studio: study timetables that fit your week</title>
+<meta name="description" content="A free, private study timetable maker. Add subjects and hours, and it plans your week around classes, meals and routines. No account, no tracking.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Karla:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles/01-base.css" />
+    <link rel="stylesheet" href="styles/02-timetable.css" />
+    <link rel="stylesheet" href="styles/03-ui.css" />
+    <link rel="stylesheet" href="styles/04-views.css" />
+    <link rel="stylesheet" href="styles/05-menus-hero.css" />
+
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="#">Timetable Studio</a><span style="display:flex;gap:8px"><button type="button" class="btn sm" id="skin" aria-label="Colour mode">Auto</button><a class="btn sm pri" href="#build">Build yours</a></span></div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Fit your study hours into the week you actually have</h1>
+    <p>List your subjects and how many hours each needs. Timetable Studio places the sessions around classes and commitments, with no overlaps, then lets you restyle the result.</p>
+    <a class="btn pri" href="#build">Build my timetable</a>
+    
+  </div>
+  <div class="art" id="art"></div>
+</div>
+
+<section class="tool" id="build"><div class="wrap">
+  <h2>Build your timetable</h2>
+  <p class="lede">Everything stays in this browser. Higher-priority subjects are placed first and each subject is spread over different days. Click any session to move it, rename it, recolour it or delete it; edited sessions stay put when you regenerate.</p>
+  <div class="modes" role="tablist" aria-label="How do you want to build it?"><button class="mode" role="tab" data-mode="guide"><b>Ask me questions</b><span>Answer a few plain questions and get a timetable made for you.</span></button><button class="mode" role="tab" data-mode="self"><b>Build it myself</b><span>Fill from your subjects or start blank, then place every session yourself.</span></button></div>
+  <div class="layout">
+    <div id="wiz"></div>
+    <form id="f" onsubmit="return false">
+      <div class="seg" id="ptabs" role="tablist"><button type="button" data-pt="subjects">Subjects</button><button type="button" data-pt="schedule">Schedule</button><button type="button" data-pt="breaks">Breaks</button><button type="button" data-pt="goals">Goals</button></div>
+      <div class="pane" data-pt="subjects"><p class="cap">What you are studying</p><p class="hint" style="margin:0 12px 10px">Name, hours, weekly or daily, priority. Use the arrows to set the order; each day follows your sequence.</p><div id="subs" data-list="subs"></div><button type="button" class="btn sm" id="addS">Add subject</button></div>
+      <div class="pane" data-pt="schedule" hidden>
+        <p class="cap">Study window</p><div class="grp"><label class="rw"><span>From</span><input type="time" id="from"></label><label class="rw"><span>Until</span><input type="time" id="to"></label></div>
+        <p class="cap">Days</p><div class="grp"><label class="rw"><span>Include weekends</span><input type="checkbox" id="wkend"></label><label class="rw"><span>Study every day</span><input type="checkbox" id="every"></label></div>
+        <p class="cap">Sessions</p><div class="grp"><label class="rw"><span>Best time of day</span><select id="pref"><option value="any">No preference</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
+          <label class="rw"><span>Subject sequence</span><select id="seq"><option value="priority">By priority</option><option value="order">My list order</option></select></label>
+          <label class="rw"><span>Session length</span><select id="len"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></label>
+          <label class="rw"><span>Gap between sessions</span><select id="brk"><option value="0">None</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
+          <label class="rw"><span>Daily study limit</span><select id="cap"><option value="3">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option></select></label></div>
+        <p class="cap">Display</p><div class="grp"><label class="rw"><span>Clock</span><select id="h24"><option value="1">24-hour</option><option value="0">12-hour</option></select></label></div>
+      </div>
+      <div class="pane" data-pt="breaks" hidden><p class="cap">Quick add</p><div class="grp"><label class="rw"><span>Add a break or routine</span><select id="qadd"></select></label></div>
+        <p class="cap">Your breaks, classes and routines</p><p class="hint" style="margin:0 12px 10px">Nothing is placed over these.</p><div id="coms" data-list="coms"></div><button type="button" class="btn sm" id="addC">Add your own</button></div>
+      <div class="pane" data-pt="goals" hidden><p class="cap">Study target</p>
+        <div class="grp"><label class="rw"><span>Target</span><span class="rwc"><input type="number" data-k="tgt.v" id="tgv" min="0" max="80" step="0.5" placeholder="0"><select data-k="tgt.u" id="tgu"><option value="w">hours per week</option><option value="d">hours per day</option></select></span></label></div>
+        <p class="hint" id="tgc2" style="margin:8px 12px"></p>
+        <button type="button" class="btn sm" id="split">Split target across my subjects</button>
+        <p class="hint" style="margin:14px 12px 0">Set either one and the other is worked out for you. The timetable shows how close it gets.</p></div>
+      <div class="foot"><button type="button" class="btn pri" id="gen" style="width:100%">Generate timetable</button><div class="links"><button type="button" class="lnk" id="blank">Blank grid</button><button type="button" class="lnk" id="reset">Start over</button></div></div>
+    </form>
+
+    <div class="out">
+      <input id="ttl" aria-label="Timetable title" placeholder="Name your timetable" maxlength="50">
+      <div class="bar">
+        <div class="seg"><button data-v="grid" aria-pressed="true">Grid</button><button data-v="list" aria-pressed="false">List</button><button data-v="day" aria-pressed="false">Day</button></div>
+        <span class="sp"></span>
+        <button class="btn sm" id="addSess">Add session</button><details class="menu" id="edm"><summary class="btn sm">Edit</summary><div class="pop"><button class="mi" id="cpd">Copy a day</button><button class="mi" id="undo">Undo</button><button class="mi" id="again">Rearrange</button><button class="mi" id="scr">Screen view</button></div></details><details class="menu" id="exp"><summary class="btn sm">Export</summary><div class="pop"><p class="pl">Images and documents</p><button class="mi" id="pngd" hidden>PNG image</button><button class="mi" id="pdfd" hidden>PDF (vector)</button><button class="mi" id="jpgd" hidden>JPEG image</button><button class="mi" id="svgd" hidden>SVG (vector)</button><p class="pl">Data</p><button class="mi" id="ics" hidden>Calendar file (.ics)</button><button class="mi" id="csvd" hidden>CSV file</button><button class="mi" id="copy">Copy as CSV</button><button class="mi" id="bakd" hidden>Backup (.json)</button><label class="mi" for="restf">Restore a backup</label><p class="pl">Settings</p><button class="mi" id="exs">Export settings</button><p class="hint" id="eh" hidden style="margin:2px 10px 6px">The .ics repeats weekly.</p></div></details><input type="file" id="restf" accept=".json,application/json" hidden>
+      </div>
+      
+      <p class="sum" id="sum" role="status"></p><div id="stats"></div><p class="hint" id="selfhint" hidden>Click an empty spot in the grid to add a session there, or use Auto-fill from my subjects.</p><div id="warn"></div>
+      <div id="tt"></div>
+      
+      <details class="cust" id="cust"><summary><span>Customize</span><small>Theme, layout, text, template, export</small></summary><div class="seg" id="ctabs" role="tablist" style="margin-top:12px"></div><div id="cbody"></div></details>
+      <textarea id="csv" hidden readonly rows="6" style="width:100%;margin-top:12px"></textarea>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Your plan is saved in this browser only and is never uploaded. To save a PDF or image, use Export.</div></footer>
+
+<div id="ov" hidden><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh">
+  <h3 id="dh">Edit session</h3>
+  <label>Subject<input id="ds" list="dsl" maxlength="40" autocomplete="off"></label><datalist id="dsl"></datalist>
+  <label>Colour<select id="dcol"><option value="">Automatic</option><option value="0">Coral</option><option value="1">Teal</option><option value="2">Gold</option><option value="3">Blue</option><option value="4">Rose</option><option value="5">Green</option></select></label>
+  <label>Day<select id="dd"></select></label>
+  <div class="two"><label>Starts<input type="time" id="dst"></label><label>Ends<input type="time" id="den"></label></div>
+  <label>Note<input id="dnote" maxlength="60" placeholder="Optional, for example Chapter 4"></label>
+  <div><span class="hint" style="display:block;margin-bottom:6px">Also add on</span><div class="bar" id="rp" style="margin:0"></div></div>
+  <p class="derr" id="derr" role="alert"></p>
+  <div class="dact"><button class="btn sm" id="ddel">Delete</button><span class="sp"></span><button class="btn sm" id="dcan">Cancel</button><button class="btn sm pri" id="dsv">Save</button></div>
+</div></div>
+<div id="ov2" hidden><div id="dlg2" role="dialog" aria-modal="true"><h3>Copy a day</h3><div class="grp"><label class="rw"><span>Copy from</span><select id="cfrom"></select></label></div><p class="cap" style="margin:4px 4px 0">To</p><div class="bar" id="cto" style="margin:0"></div><div class="seg" id="cmode"><button type="button" data-cm="add" aria-selected="true">Add to those days</button><button type="button" data-cm="replace" aria-selected="false">Replace those days</button></div><p class="derr" id="cmsg" role="alert"></p><div class="dact"><span class="sp"></span><button class="btn sm" id="ccan" type="button">Cancel</button><button class="btn sm pri" id="capp" type="button">Copy</button></div></div></div>
+<button class="btn sm" id="xscr" hidden style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40">Exit screen view</button>
+    <script src="js/00-core.js"></script>
+    <script src="js/01-planner.js"></script>
+    <script src="js/02-render.js"></script>
+    <script src="js/03-form.js"></script>
+    <script src="js/04-editing.js"></script>
+    <script src="js/05-data-export.js"></script>
+    <script src="js/06-guided.js"></script>
+    <script src="js/07-targets-templates.js"></script>
+    <script src="js/08-breaks.js"></script>
+    <script src="js/09-copy-day.js"></script>
+    <script src="js/10-customize.js"></script>
+    <script src="js/11-export-engine.js"></script>
+    <script src="js/12-skin-backup.js"></script>
+    <script src="js/13-screen-view.js"></script>
+    <script src="js/14-hero-init.js"></script>
+
+</body>
+</html>
