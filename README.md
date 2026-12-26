@@ -3,8 +3,8 @@
 A free, private study timetable maker. Add your subjects and hours, and it plans your week around
 classes, meals and routines. One HTML file. No account, no server, no tracking.
 
-> **Live demo:** (see [Deploy](#deploy)) it will be at
-> `(https://aseefbandey.github.io/Timetable-Studio/)`.
+> **Live demo:** [Deploy](#deploy)) it is available be at
+> (https://aseefbandey.github.io/Timetable-Studio/).
 
 ## What it does
 
