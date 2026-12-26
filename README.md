@@ -75,10 +75,7 @@ docs/ARCHITECTURE.md  how it fits together and how to extend it
 
 ## Deploy
 
-Any static host works (GitHub Pages, Netlify, Cloudflare Pages, a USB stick).
-
-**GitHub Pages:** in your repository go to **Settings, Pages, Source: GitHub Actions**. The included
-workflow (`.github/workflows/pages.yml`) publishes `index.html` on every push to `main`.
+https://aseefbandey.github.io/Timetable-Studio/
 
 ## Contributing
 
